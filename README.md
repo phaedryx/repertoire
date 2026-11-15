@@ -75,6 +75,8 @@ Besides the per-skill format check, `bin/validate` runs `bin/check-suite`, which
 
 CI runs the same check on every push and pull request.
 
+Before changing a skill's `description`, run the routing eval in [`evals/routing`](evals/routing) against the current `skills/` and against the edited copy. It needs a logged-in `claude` CLI, so it isn't part of CI.
+
 ## License
 
 [MIT](LICENSE)

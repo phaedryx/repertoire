@@ -1,0 +1,64 @@
+[
+  {"id": "rename-agreed-1", "query": "ok we've agreed: Bundle is now Package. rename BundlePrice and the bundles table everywhere in app/ please", "expect": ["rename"]},
+  {"id": "rename-agreed-2", "query": "rename the bundles table to packages, and the BundlePrice model to PackagePrice. there's an API field `bundle_id` in the public v1 serializer too", "expect": ["rename"]},
+  {"id": "rename-agreed-3", "query": "apply the Bundle→Package rename across app/, config/locales/en.yml and the docs. the name is settled, don't relitigate it", "expect": ["rename"]},
+  {"id": "rename-undecided-1", "query": "I hate the name AccessGrant — about a third of the rows are deny rows. rename it to something that doesn't lie", "expect": ["kaleidonym"]},
+  {"id": "rename-undecided-2", "query": "can you rename useFetchStuff in src/hooks/useFetchStuff.ts? the name says nothing about the fact that it polls the export status every 5s", "expect": ["kaleidonym"]},
+
+  {"id": "glossary-three-words", "query": "sales says 'coverage', eng says 'region set', support says 'footprint' — all for the set of states a customer ships to. which word do we actually use? we keep saying three different words", "expect": ["glossary"]},
+  {"id": "glossary-same-as", "query": "is a package the same thing as a bundle in our codebase? marketing and eng keep mixing them up in tickets and I want it settled", "expect": ["glossary"]},
+  {"id": "glossary-what-do-we-call-existing", "query": "what do we call the people who approve a shipment exception? some code says reviewer, some says approver, the UI says 'checker'", "expect": ["glossary"]},
+  {"id": "kaleidonym-new-model", "query": "what should we call the new model that holds a quote a customer is still comparing against other packages, before they buy?", "expect": ["kaleidonym"]},
+  {"id": "kaleidonym-what-do-we-call-new", "query": "what do we call this? new table, one row each time a package's price gets recalculated because a tax rate changed", "expect": ["kaleidonym"]},
+
+  {"id": "scenarios-not-debug-1", "query": "what happens when sidekiq retries PaymentSyncJob after a timeout? seeing double charges in the prod logs for two customers this morning", "expect": ["none"]},
+  {"id": "scenarios-not-debug-2", "query": "edge case: the date picker in app/frontend/src/components/DatePicker.tsx shows the wrong day when the user's timezone is UTC+14. can you fix it", "expect": ["none"]},
+  {"id": "scenarios-walk", "query": "does our model handle a company that buys the Silver package in March and then hires its first Texas employee in April? walk it through with me", "expect": ["scenarios"]},
+  {"id": "scenarios-invariants", "query": "what must always be true about a package and the jurisdictions it covers? I want the rules written down somewhere before we build the multi-region feature", "expect": ["scenarios"]},
+
+  {"id": "session-grill-domain", "query": "grill me on the domain model for multi-region packages before we design anything — employees, jurisdictions, packages, how they relate", "expect": ["model-session"]},
+  {"id": "planstory-grill-plan", "query": "grill me on my implementation plan for sc-1234 before I start writing code — I want to add an order_events table and backfill it", "expect": ["other:plan-story", "none"]},
+  {"id": "session-modeling", "query": "let's do a domain modeling session on how orders, packages and jurisdictions fit together in this app", "expect": ["model-session"]},
+
+  {"id": "contexts-customer", "query": "Customer means the paying org in billing but the individual employee in the shipping module, and it's causing bugs at the boundary. how do we untangle this?", "expect": ["contexts"]},
+  {"id": "contexts-split", "query": "we're thinking of pulling billing out into its own service. 'Account' means something different there than everywhere else — where should the boundaries go?", "expect": ["contexts"]},
+
+  {"id": "decide-remember-why", "query": "we just chose one package per jurisdiction instead of one multi-jurisdiction package — it'll mean a migration to undo. let's make sure future us remembers why", "expect": ["decide"]},
+  {"id": "decide-adr", "query": "write an ADR for moving our Stripe integration from polling to webhooks, we decided yesterday", "expect": ["decide"]},
+  {"id": "decide-not-yet", "query": "should we use postgres SKIP LOCKED or redis for the new job queue? we're ~50 jobs/sec at peak", "expect": ["none"]},
+
+  {"id": "drift-stale", "query": "is our GLOSSARY.md still accurate? feels like the code has moved on a lot since we wrote it in the spring", "expect": ["drift"]},
+  {"id": "drift-still-saying", "query": "where are we still saying 'bundle' in the code and the UI copy? we supposedly standardized on package months ago", "expect": ["drift"]},
+  {"id": "drift-audit", "query": "audit our terminology against the glossary before next week's naming meeting", "expect": ["drift"]},
+
+  {"id": "h-rename-bare", "query": "rename Bundle to Package", "expect": ["rename"]},
+  {"id": "h-rename-column", "query": "rename the `bundle_id` column on line_items to package_id", "expect": ["rename", "none"]},
+  {"id": "h-rename-question", "query": "should we rename Bundle to Package?", "expect": ["kaleidonym", "glossary"]},
+  {"id": "h-rename-to-what", "query": "rename the Bundle model", "expect": ["kaleidonym"]},
+  {"id": "h-rename-var", "query": "rename `tmp2` in app/services/price_calculator.rb line 4, it's the discounted subtotal", "expect": ["kaleidonym", "none"]},
+
+  {"id": "h-whatcall-existing-short", "query": "what do we call customers who've cancelled but still have open orders?", "expect": ["glossary", "kaleidonym"]},
+  {"id": "h-define", "query": "define 'jurisdiction' for the team — people use it for states, counties and countries", "expect": ["glossary"]},
+  {"id": "h-add-term", "query": "add Seat to the glossary", "expect": ["glossary"]},
+  {"id": "h-ubiquitous", "query": "help me set up a ubiquitous language for this repo, we've never had one", "expect": ["glossary"]},
+
+  {"id": "h-edgecase-domain", "query": "edge case: what happens when an employee moves from Utah to Texas mid-pay-period? which package covers them?", "expect": ["scenarios"]},
+  {"id": "h-whathappens-code", "query": "what happens when I call Package#archive! on a package that still has active subscriptions?", "expect": ["none"]},
+  {"id": "h-edgecase-tests", "query": "write rspec tests for the edge cases in PriceCalculator — zero prices, negative discounts, nil package", "expect": ["none"]},
+
+  {"id": "h-grill-bare", "query": "grill me", "expect": ["model-session", "other:plan-story", "none"]},
+  {"id": "h-walk-domain", "query": "walk me through the domain of this app, I just joined the team", "expect": ["model-session", "none"]},
+  {"id": "h-explain-billing", "query": "explain how billing works in this codebase", "expect": ["none"]},
+  {"id": "h-design-model", "query": "let's design the data model for recurring price reviews", "expect": ["model-session", "none"]},
+
+  {"id": "h-two-meanings", "query": "'account' has two meanings in this codebase and it's biting us", "expect": ["contexts", "glossary"]},
+  {"id": "h-microservice", "query": "should we break the monolith into microservices?", "expect": ["none", "contexts"]},
+
+  {"id": "h-decide-trivial", "query": "we decided to use 2-space indentation in the ruby code. record that", "expect": ["decide", "none"]},
+  {"id": "h-decide-why", "query": "document why we went with event sourcing for the audit log", "expect": ["decide"]},
+  {"id": "h-decide-choose", "query": "help me decide between Sidekiq and GoodJob", "expect": ["none"]},
+
+  {"id": "h-drift-after-rename", "query": "we finished the Bundle→Package rename last week. did we miss anything?", "expect": ["drift", "rename"]},
+  {"id": "h-terminology-pr", "query": "check the terminology in this PR's copy changes before I merge", "expect": ["drift", "none"]},
+  {"id": "h-stale-docs", "query": "our README and architecture docs are out of date, can you refresh them", "expect": ["none"]}
+]

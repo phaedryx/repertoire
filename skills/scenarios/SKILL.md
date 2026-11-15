@@ -19,7 +19,7 @@ Read the glossary, `contexts.md` if present, and the code for the concepts the f
 
 Write three to six scenarios, each a short concrete story:
 
-> Acme has employees in Utah and California. On March 3 they buy the Starter package. On April 10 they hire someone in Texas.
+> Acme has employees in Utah and California. On March 3 they buy the Silver package. On April 10 they hire someone in Texas.
 
 Pick them to stress the model, not to confirm it: one ordinary case, then the boundaries — zero and many, the same thing twice, something changing midway, something being undone, two contexts disagreeing. If the user has a real case, use it first.
 

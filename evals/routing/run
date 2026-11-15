@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+# Routing eval: for each query, which sibling skill does Claude reach for first?
+#
+# Loads skills/ as a plugin named `repertoire`, runs `claude -p` once per query
+# per rep inside a copy of fixture/, and records the first Skill call. Needs a
+# logged-in `claude` CLI, so it runs by hand rather than in CI.
+#
+#   evals/routing/run                       # every query, 3 reps
+#   evals/routing/run --only h-stale-docs --reps 9
+#   evals/routing/run --skills /tmp/candidate-skills --out result.json
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+import time
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+here = Path(__file__).resolve().parent
+suite = {"kaleidonym", "glossary", "drift", "rename", "contexts", "scenarios", "decide", "model-session"}
+# A session-start hook can make this fire before anything else; it says nothing about routing.
+ignored = {"superpowers:using-superpowers", "using-superpowers"}
+
+
+def label(skill):
+    if skill.startswith("repertoire:"):
+        return skill.split(":", 1)[1]
+    return "other:" + skill
+
+
+def first_skill(query, plugin, cwd, model, max_turns, timeout=240):
+    # Write tools are off so concurrent runs can't change the shared fixture.
+    cmd = ["claude", "-p", query, "--plugin-dir", plugin, "--model", model,
+           "--output-format", "stream-json", "--verbose", "--max-turns", str(max_turns),
+           "--disallowedTools", "Edit,Write,NotebookEdit,Bash"]
+    env = {k: v for k, v in os.environ.items() if k != "CLAUDECODE"}
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                            stdin=subprocess.DEVNULL, cwd=cwd, env=env, text=True)
+    start = time.time()
+    try:
+        for line in proc.stdout:
+            if time.time() - start > timeout:
+                return "none", "timeout"
+            try:
+                event = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if event.get("type") == "assistant":
+                for block in event["message"].get("content", []):
+                    if block.get("type") == "tool_use" and block.get("name") == "Skill":
+                        skill = block["input"].get("skill", "")
+                        if skill not in ignored:
+                            return label(skill), None
+            elif event.get("type") == "result":
+                failed = event.get("is_error") and event.get("subtype") not in ("error_max_turns", "success")
+                return "none", event.get("subtype") if failed else None
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+        proc.wait()
+    return "none", None
+
+
+def passes(got, expect):
+    # "none" in expect accepts any skill outside the suite, or no skill at all.
+    return got in expect or ("none" in expect and got not in suite)
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Which sibling skill wins each query.")
+    ap.add_argument("--skills", default=str(here.parent.parent / "skills"))
+    ap.add_argument("--queries", default=str(here / "queries.json"))
+    ap.add_argument("--only", default="", help="comma-separated query ids")
+    ap.add_argument("--reps", type=int, default=3)
+    ap.add_argument("--workers", type=int, default=5)
+    ap.add_argument("--max-turns", type=int, default=6)
+    ap.add_argument("--model", default="claude-opus-5-5")
+    ap.add_argument("--out", help="write per-query results as JSON")
+    args = ap.parse_args()
+
+    shadows = sorted(n for n in suite if (Path.home() / ".claude/skills" / n).exists())
+    if shadows:
+        print(f"warning: ~/.claude/skills also has {', '.join(shadows)}; those copies compete "
+              "with the plugin and count as misses. Move them aside for a clean run.\n", flush=True)
+
+    work = Path(tempfile.mkdtemp(prefix="routing-"))
+    plugin = work / "plugin"
+    shutil.copytree(args.skills, plugin / "skills")
+    (plugin / ".claude-plugin").mkdir()
+    (plugin / ".claude-plugin" / "plugin.json").write_text(json.dumps({"name": "repertoire"}))
+    # The model explores before it picks a skill; in an empty directory it runs out of turns first.
+    repo = work / "repo"
+    shutil.copytree(here / "fixture", repo)
+    subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+    subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
+    subprocess.run(["git", "-c", "user.name=eval", "-c", "user.email=eval@example.com",
+                    "commit", "-qm", "fixture", "--no-verify"], cwd=repo, check=True)
+
+    queries = json.loads(Path(args.queries).read_text())
+    if args.only:
+        wanted = set(args.only.split(","))
+        queries = [q for q in queries if q["id"] in wanted]
+
+    def attempt(q):
+        for wait in (0, 10, 20):
+            time.sleep(wait)
+            got, error = first_skill(q["query"], str(plugin), str(repo), args.model, args.max_turns)
+            if error is None:
+                break
+        print(f"{q['id']:34} {got}{'  ERROR ' + error if error else ''}", flush=True)
+        return q["id"], got
+
+    runs = {}
+    with ThreadPoolExecutor(args.workers) as pool:
+        for qid, got in pool.map(attempt, [q for q in queries for _ in range(args.reps)]):
+            runs.setdefault(qid, []).append(got)
+
+    rows, right, total = [], 0, 0
+    for q in queries:
+        got = runs.get(q["id"], [])
+        hits = sum(passes(g, q["expect"]) for g in got)
+        right += hits
+        total += len(got)
+        rows.append({"id": q["id"], "expect": q["expect"], "hits": hits, "runs": len(got),
+                     "got": dict(Counter(got))})
+
+    print(f"\n{right}/{total} runs routed as expected\n")
+    for row in rows:
+        mark = "ok  " if row["hits"] == row["runs"] else ("part" if row["hits"] else "MISS")
+        print(f"{mark} {row['id']:34} expect {','.join(row['expect']):20} got {row['got']}")
+    if args.out:
+        Path(args.out).write_text(json.dumps({"right": right, "total": total, "rows": rows}, indent=2))
+    shutil.rmtree(work, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    main()
