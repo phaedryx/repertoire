@@ -3,12 +3,12 @@
 # 100% local: no network calls.
 #
 # Usage:
-#   bin/pick                    # default: 3 dimension-prompts
-#   bin/pick --more             # 5 dimension-prompts
-#   bin/pick --less             # 2 dimension-prompts
-#   bin/pick --print            # only print the picks; don't cat the bodies
-#   bin/pick --seed N           # deterministic pick for a given seed (no mtime side-effects)
-#   bin/pick --names            # accepted for compatibility; naming is the only mode
+#   scripts/pick                # default: 3 dimension-prompts
+#   scripts/pick --more         # 5 dimension-prompts
+#   scripts/pick --less         # 2 dimension-prompts
+#   scripts/pick --print        # only print the picks; don't cat the bodies
+#   scripts/pick --seed N       # deterministic pick for a given seed (no mtime side-effects)
+#   scripts/pick --names        # accepted for compatibility; naming is the only mode
 #
 # The five naming operators all run every time, so only dimension-prompts are
 # drawn. Silent behavior: each picked file is `touch`ed at the end. The picker
@@ -19,7 +19,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-DIMS_DIR="$ROOT/methods/dimension-prompts"
+DIMS_DIR="$ROOT/references/dimension-prompts"
 HALF_LIFE=3600   # 1 hour, in seconds
 
 DIM_N=3
