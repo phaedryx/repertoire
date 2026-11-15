@@ -4,25 +4,28 @@ description: >-
   Read-only audit of how far a codebase's language has drifted from its GLOSSARY.md: avoided words still in identifiers or UI copy, glossary terms nothing in the code uses, heavily used code concepts with no glossary entry, and _Code:_ mappings that point at identifiers that no longer exist.
   Use before a naming or modeling session, after a large feature lands, on a schedule, or whenever someone asks whether the glossary is still true.
   Triggers: "drift", "audit the glossary", "is the glossary stale", "glossary health", "where are we still saying", "check our terminology".
-  Writes nothing; proposes fixes for `glossary`, `kaleidonym`, and `rename` to act on.
+  Writes nothing; proposes fixes for `glossary`, `kaleidonym`, `rename`, and `scenarios` to act on.
 ---
 
 # Drift
 
 Compares what the glossary says against what the code, schema, and copy actually say, and reports the gaps. It never edits anything: every finding names the skill that would fix it.
 
-Read `docs/agents/domain.md` first if it exists; it can move the glossary away from `GLOSSARY.md` at the root. If there is no glossary at all, say so in one line and suggest `glossary` to scaffold one — there is nothing to drift from.
+Read `docs/agents/domain.md` first if it exists; it can move the glossary away from `GLOSSARY.md` at the root, and every path below means the resolved one. If there is no glossary at all, say so in one line and suggest `glossary` to scaffold one — there is nothing to drift from.
+
+If the user names an area (a feature, a directory, a context), limit checks 1–4 and 7 to that area's code and the entries it uses; checks 5 and 6 are about the glossary as a whole and stay repo-wide.
 
 ## What to check
 
 Run these in order; each is a separate section of the report.
 
-1. **Avoided words in use.** For each word on an `_Avoid:_` list, `rg` it (case-insensitive, with snake, camel, and Pascal forms) across code, schema, migrations' current state, locale files, and product docs. Separate *identifiers* (costly: a rename) from *copy and comments* (cheap: an edit). Ignore matches in the glossary itself, in CHANGELOGs, and in ADRs, which record history.
+1. **Avoided words in use.** For each word on an `_Avoid:_` list, `rg` it (case-insensitive, with snake, camel, and Pascal forms) across code, the current schema (`db/schema.rb`, `structure.sql`, or equivalent — not migration files, which record history), locale files, and product docs. Separate *identifiers* (costly: a rename) from *copy and comments* (cheap: an edit). Ignore matches in the glossary itself, in CHANGELOGs, and in ADRs, which record history.
 2. **Broken mappings.** For each `_Code:_` identifier, confirm it still exists. A missing one usually means a rename happened without the glossary.
 3. **Orphan terms.** Glossary terms with no `_Code:_` and no use anywhere in code or copy. These are candidates for removal, not proof: a term can be live in conversation and absent from code.
 4. **Unglossed concepts.** The most-referenced model, table, and enum names that no glossary entry claims through its term or its `_Code:_`. Rank by reference count and report the top ten at most; an exhaustive list is noise.
 5. **Disputed words.** If the repo has an issue tracker CLI available (`gh`, or another configured in `docs/agents/domain.md`), search recent open issues for avoided words and orphan terms. A debate in an issue is evidence the glossary hasn't settled something, or settled it and nobody noticed.
-6. **Size.** Count entries and compare with the glossary's size in git history three months ago (`git log`, then `git show <sha>:GLOSSARY.md`). A glossary that only ever grows is a warning sign; say whether it has ever shrunk.
+6. **Size.** Count entries and compare with the glossary three months ago: `git log -1 --format=%H --before="3 months ago" -- <glossary path>`, then `git show <sha>:<glossary path>`. If that finds nothing, the glossary is younger than three months; compare with its first commit instead and say so. A glossary that only ever grows is a warning sign; say whether it has ever shrunk.
+7. **Enforcement claims.** If `invariants.md` exists, check every `enforced:` that names a mechanism (an index, a validation, a constraint) and confirm it still exists. A stale "enforced" line is worse than "nowhere yet": it reads as a guarantee. Do the same for the directories in `contexts.md`'s `Code:` lines.
 
 ## Report shape
 
@@ -39,6 +42,8 @@ Run these in order; each is a separate section of the report.
 - `Jurisdiction` — 412 references; → glossary
 **Disputed in issues**
 - #1234 uses "plan" and "package" interchangeably; → glossary
+**Enforcement claims**
+- "A package belongs to exactly one jurisdiction" says enforced by a unique index on product_packages.jurisdiction_id; no such index in db/schema.rb; → scenarios
 
 **Worst first:** <one sentence naming the finding to fix first and why>
 ```

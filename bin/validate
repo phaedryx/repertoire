@@ -17,4 +17,12 @@ for dir in skills/*/; do
   agentskills validate "$dir" || status=1
 done
 
+echo "== suite"
+./bin/check-suite || status=1
+
+if command -v claude >/dev/null 2>&1; then
+  echo "== marketplace"
+  claude plugin validate . || status=1
+fi
+
 exit "$status"

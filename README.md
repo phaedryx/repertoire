@@ -19,7 +19,9 @@ A suite for keeping a codebase's language honest. Each skill does one job, and e
 | [`decide`](skills/decide) | Records hard-to-reverse, surprising, traded-off decisions as ADRs, and nothing less. | `docs/adr/` |
 | [`model-session`](skills/model-session) | Runs an interactive modeling session and calls the others as needs come up. | nothing |
 
-A repo can move any of these files by saying where in `docs/agents/domain.md`.
+A repo can move any of these files by saying where in `docs/agents/domain.md`, one `key: path` line per moved doc (`glossary`, `contexts`, `invariants`, `adr`, plus `issues` for drift's issue tracker); `glossary` owns that file and shows the format.
+
+A skill that doesn't own a file hands its change to the owner written in that file's own format (a glossary entry, an invariant line), so the proposal can be pasted in later even if the session that made it is gone.
 
 Each skill is a directory with a `SKILL.md` (YAML frontmatter + instructions), optionally bundling `references/`, `scripts/`, or `assets/`.
 See the [specification](https://agentskills.io/specification) for the format.
@@ -65,9 +67,11 @@ The suite's skills refer to each other by name and still work alone; installing 
 ## Does it pass?
 
 ```bash
-pip install skills-ref   # once (installs the `agentskills` CLI)
+pip install skills-ref==0.1.1   # once (installs the `agentskills` CLI)
 ./bin/validate           # checks every skill in skills/
 ```
+
+Besides the per-skill format check, `bin/validate` runs `bin/check-suite`, which fails when a skill is missing from the marketplace or this README's table, or when a skill's "Owns" line disagrees with the owner table in `glossary`. When the `claude` CLI is on the path, it also runs `claude plugin validate .`.
 
 CI runs the same check on every push and pull request.
 

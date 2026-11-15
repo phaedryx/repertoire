@@ -45,4 +45,4 @@ Propose invariants for `docs/domain/invariants.md`, one per line, each with the 
 
 "Enforced: nowhere yet" is the most useful line in the file: it is a bug waiting to happen. Write only after the user agrees.
 
-Hand off what isn't an invariant: missing or ambiguous terms to `glossary`, hard design choices to `decide`, code that disagrees to the user as a bug.
+Hand off what isn't an invariant: missing or ambiguous terms to `glossary` (as a draft entry in its format), hard design choices to `decide`, code that disagrees to the user as a bug.

@@ -45,7 +45,7 @@ Keep one section per context and one line per translation. A context map that ne
 
 ## Step 2 — hand off
 
-- Propose context-prefixed glossary entries (`Billing: Customer`) for `glossary` to apply; don't edit the glossary here.
+- Propose context-prefixed glossary entries (`Billing: Customer`) for `glossary` to apply, written as full entries in the glossary's format; don't edit the glossary here.
 - When a word is so overloaded that prefixing isn't enough, suggest `kaleidonym` for one side.
 - If drawing a boundary is a hard-to-reverse choice (a service split, a schema split), suggest recording it with `decide`.
 

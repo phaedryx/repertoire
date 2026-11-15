@@ -21,6 +21,18 @@ Default paths, overridable in `docs/agents/domain.md` (read it first if it exist
 | `docs/domain/contexts.md` | `contexts` |
 | `docs/domain/invariants.md` | `scenarios` |
 | `docs/adr/` | `decide` |
+| `docs/agents/domain.md` | `glossary` |
+
+`docs/agents/domain.md` is optional; a repo that keeps the defaults doesn't need it. This skill writes it only when the user wants a doc somewhere else. One `key: path` line per doc that moves, plus the issue tracker `drift` should search if it isn't `gh`:
+
+```markdown
+# Domain docs
+glossary: docs/GLOSSARY.md
+contexts: docs/architecture/contexts.md
+invariants: docs/architecture/invariants.md
+adr: docs/decisions/
+issues: linear
+```
 
 ## The entry format
 
@@ -35,7 +47,7 @@ _Avoid:_ bundle (marketing's word, means a discount), plan (already the billing 
 - **`_Code:_`:** the identifiers that carry the term in code — class, table, enum, route. This is what lets `drift` and `rename` check the glossary against reality. Omit it for a concept with no code yet.
 - **`_Avoid:_`:** synonyms people actually use and shouldn't, each with a reason in a few words. A word nobody uses doesn't belong here.
 
-Entries are sorted alphabetically. A term that means different things in different parts of the system gets one entry per meaning, each prefixed with its context (`Billing: Customer`), and a pointer to `contexts`.
+Entries are sorted alphabetically by term. A term that means different things in different parts of the system gets one entry per meaning, each prefixed with its context (`Billing: Customer`) and sorted under the term, so the meanings sit together. Use only context names that `contexts.md` already has; if the boundary isn't drawn yet, write one unprefixed entry, say it has more than one meaning, and suggest `contexts`.
 
 ## How to work
 
@@ -43,6 +55,10 @@ Entries are sorted alphabetically. A term that means different things in differe
 2. **Challenge one term at a time.** For a contested term, ask: what does it refer to, what does it not refer to, and which words are people using for it today? Test the answer against a concrete case ("so a package sold in two states is one package or two?").
 3. **Stop at precision, not at a name.** If the concept is clear but no word fits, hand it to `kaleidonym` rather than inventing one here.
 4. **Propose the diff, then write.** Show the entry as it will land and write it only after the user agrees. Write each settled term when it settles, not in a summary at the end.
+
+## Proposals from siblings
+
+`kaleidonym`, `rename`, `contexts`, and `drift` don't write here; they hand over proposed entries already in the format above, ready to paste. Treat one as a draft, not a decision: check it against this skill's bar (a real synonym on `_Avoid:_`, `_Code:_` identifiers that exist), then show it and write it on agreement like any other entry. Because the proposal is in the file's own format, it survives the session that made it: the user can paste it here later.
 
 ## What does not go in
 

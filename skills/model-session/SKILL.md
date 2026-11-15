@@ -4,12 +4,14 @@ description: >-
   Runs an interactive domain-modeling session: interviews the user about a feature or area one question at a time, and calls the sibling skills as needs come up — glossary for contested terms, kaleidonym for missing names, scenarios to test the model, contexts for words that change meaning, decide for hard choices, drift to start from the current state.
   Use when starting design on a feature that touches core concepts, onboarding a codebase's domain, or when the user asks to "grill" them about a model.
   Triggers: "modeling session", "model this domain", "grill me", "walk me through the domain", "let's design the model for".
-  It holds no modeling procedure of its own; for one specific task, call that sibling skill directly.
+  It writes no domain docs of its own; for one specific task, call that sibling skill directly.
 ---
 
 # Model session
 
 A conductor, not a soloist. It decides which sibling skill the conversation needs next and follows that skill's procedure; it never writes domain docs itself.
+
+To hand off, invoke the sibling with your Skill tool (installed as a plugin, its name is `repertoire:<name>`) and follow it for the one item that came up. When that item is settled, or the user parks it, come back here and ask the next question; don't carry on with the sibling's whole procedure.
 
 | Need | Skill |
 |---|---|
@@ -21,7 +23,7 @@ A conductor, not a soloist. It decides which sibling skill the conversation need
 | A hard-to-reverse choice was just made | `decide` |
 | A rename was agreed | `rename` (usually after the session, not during) |
 
-If a sibling isn't installed, do the step inline and say once that installing it would give a fuller result.
+If a sibling isn't installed, do its thinking inline but not its writing: show what it would add, in the target file's own format, and say once that installing the sibling would let it write the file. Only a doc's owner writes it.
 
 ## How to run it
 
