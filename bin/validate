@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Validate every skill in skills/ against the Agent Skills standard.
+# Uses the skills-ref library, whose CLI is `agentskills`. Install: pip install skills-ref
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+if ! command -v agentskills >/dev/null 2>&1; then
+  echo "agentskills not found on PATH. Install it with: pip install skills-ref" >&2
+  exit 127
+fi
+
+status=0
+for dir in skills/*/; do
+  [ -f "${dir}SKILL.md" ] || continue
+  echo "== ${dir}"
+  agentskills validate "$dir" || status=1
+done
+
+exit "$status"

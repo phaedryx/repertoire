@@ -1,11 +1,11 @@
 ---
 name: kaleidonym
-description: Use whenever the user wants a name, or a better name, for one specific thing — a project, product feature, epic, service, model, table, column, enum value, hook, component, function, variable, branch, PR title, or internal concept — including something new that has no name yet, and including reframing a specific thing so that a better name follows. Trigger on "what should I call", "rename", "name for", "the name bugs me", "better name", "reframe this", and on any request to pick a label, whether or not the user has complained about the current one.
+description: Use whenever the user wants a name, or a better name, for one specific thing — a project, product feature, epic, service, model, table, column, enum value, hook, component, function, variable, branch, PR title, or internal concept — including something new that has no name yet, and including reframing a specific thing so that a better name follows. Trigger on "what should I call", "rename", "name for", "the name bugs me", "better name", "reframe this", and on any request to pick a label, whether or not the user has complained about the current one. For curating the project's vocabulary as a whole, use the sibling skill `glossary`; for carrying out a rename once a name is chosen, use `rename`.
 ---
 
 # Kaleidonym
 
-Applies Patrick Gunkel's *ideonomy* — treating things as bundles of properties along dimensions — to naming: generate name candidates for one thing, each traceable to a structural move rather than a thesaurus lookup. Everything it needs ships in this skill's directory: `bin/pick` and `methods/`.
+Applies Patrick Gunkel's *ideonomy* — treating things as bundles of properties along dimensions — to naming: generate name candidates for one thing, each traceable to a structural move rather than a thesaurus lookup. Everything it needs ships in this skill's directory: `scripts/pick` and `references/`.
 
 ## Core principle
 
@@ -20,11 +20,12 @@ Naming from the label alone produces labels. Before drawing dimensions:
 - **Check the premise separately.** Compare the user's description against what you read. If it is off (the column they mention doesn't exist, the thing does something else), say so on its own `Premise:` line before the diagnosis, because a name that fixes a misdescription is still wrong. Keep the correction to one sentence; the diagnosis stays one or two sentences of its own.
 - **If the thing has no name at all**, there is nothing to diagnose. Replace the diagnosis with one or two sentences on what the name must say and what it must not be confused with — that is the definitional property the operators work on. A working name, a placeholder, or a name marketing dislikes is still a name: it has zero references in the repo and still gets the diagnosis, because the user is asking what it claims falsely.
 - **If the thing isn't in code, read what describes it before naming gaps.** Product docs, locale copy, and nearby UI strings often answer who sees the name and what it sits next to. Product docs often sit beside the feature's code rather than at the root, so find them from the repo root and read the one nearest the feature; the repo's `AGENTS.md` or `CLAUDE.md` usually says what they're called (`fd` for that filename from the root). Not finding one in the directory you happen to be in is not evidence that none exists. What they don't answer goes on the `Gaps:` line as a question the reader can settle (who sees the name, what it sits beside, what it must not be confused with) rather than being filled in with a guess; a gap stated as an assumption ("HR buyers already use it") is a guess wearing a label. A product-facing name and an internal identifier are judged by different readers; establish which this is.
+- **If the repo keeps a glossary, read it.** It is `GLOSSARY.md` at the root unless `docs/agents/domain.md` says otherwise. An entry for the thing says what the team already agreed it is, which sharpens the diagnosis; an `_Avoid:_` list says which words the team already rejected, and why.
 
 ## Step 1 — draw dimension-prompts
 
 ```bash
-bash "<this skill's base directory>/bin/pick" --names
+bash "<this skill's base directory>/scripts/pick" --names
 ```
 
 `--names` draws dimension-prompts only, and prints each one's body — read them. Nothing else is drawn: the five naming operators all run every time (Step 2), since there are only five and skipping negation would mean skipping the diagnosis. Size the draw by how many facets the thing has: `--less` for a column, enum value, variable, branch, or PR title; `--more` for a model, service, product feature, or project; the default when you can't tell.
@@ -43,7 +44,7 @@ Then run every **operator** as its naming move:
 | **cross-domain re-instantiation** | Drop the lifted shape into another domain (law, finance, biology, theater, cartography…) and borrow the word that domain already uses for it. |
 | **tree-finding** | Walk up, down, and across. Parent names generalize, child names specialize, sibling names show the register a candidate must fit. |
 
-An operator can be a dud too: if cross-domain borrowing produces nothing that fits the register, say so and lean on the others rather than forcing a metaphor. Fuller procedures for each operator live in `methods/operators/` in this skill's directory if a move isn't landing.
+An operator can be a dud too: if cross-domain borrowing produces nothing that fits the register, say so and lean on the others rather than forcing a metaphor. Fuller procedures for each operator live in `references/operators/` in this skill's directory if a move isn't landing.
 
 For each variant the operators produce, ask: what would you call *this*? Let the variant supply the name from its own vocabulary. A candidate that is only a synonym of the current name — same framing, different word — isn't a result of any move and doesn't belong in the list.
 
@@ -60,7 +61,7 @@ Before presenting, for every candidate:
 
 - **Convention.** Match the target's case and suffix pattern (snake_case column, PascalCase model, `useX` hook). A product-facing name is judged on how it sounds said aloud to a customer, not on grep-ability.
 - **String collision.** For anything in a codebase, `rg` the candidate (and its snake/camel forms). Drop or flag candidates that already name something else, or that are substrings of common identifiers and would make searching painful.
-- **Semantic collision.** A collision is an existing identifier, or a product term already in copy, that the candidate's words would be read as. Check whether the candidate's head word already means something different in this codebase or product — "effective" already naming a different calculation in a nearby helper, or "Suggested" already being a tab label. This catch is worth more than a string match and a string match won't find it. Identifiers are only half the namespace: for every word a candidate borrows, also search the copy customers read — locale files, pricing and plan data, product docs — because "Seats" on a pricing page or "Draft" as a document state is a collision no `rg` over class names will surface.
+- **Semantic collision.** A collision is an existing identifier, or a product term already in copy, that the candidate's words would be read as. Check whether the candidate's head word already means something different in this codebase or product — "effective" already naming a different calculation in a nearby helper, or "Suggested" already being a tab label. This catch is worth more than a string match and a string match won't find it. Identifiers are only half the namespace: for every word a candidate borrows, also search the copy customers read — locale files, pricing and plan data, product docs — because "Seats" on a pricing page or "Draft" as a document state is a collision no `rg` over class names will surface. If the repo keeps a glossary, a candidate that is already a term there, or sits on a term's `_Avoid:_` list, is a collision too.
 - **Length.** Identifiers: ideally one or two words. Product names: sayable in a sentence without explanation.
 - **The diagnosis.** Does the candidate actually fix what the current name got wrong? A candidate that is merely different fails this test. The Pick must pass it: if your favourite doesn't, pick the one that does, or revise the diagnosis.
 - **A collision-clean Pick.** A candidate with a collision you found can stay in the list with its `; collision:` fragment, but it can't be the Pick unless the `Cost:` line says why that collision is acceptable. Flagging a collision and picking the name anyway hands the reader the exact problem you were asked to solve.
@@ -118,6 +119,10 @@ Thing: a Rails model `AccessGrant`, one row per user per resource, with an `acce
 **Cost:** 212 references in 48 files, with AccessGrantPolicy and the access_grants table following, though keeping "Access" leaves existing call sites greppable.
 **Not covered:** whether a decision ever expires was never named; a `revoked_at` or TTL would need its own vocabulary.
 ```
+
+## After the Pick
+
+Kaleidonym proposes; it never writes a glossary or renames code. When the user accepts a Pick in a repo that keeps a glossary, offer the entry in one line — the Pick as the term, the current name under `_Avoid:_` — and leave writing it to the `glossary` skill. The other candidates do not go on `_Avoid:_`: they were reframings nobody used, not synonyms anyone needs warning off. If the rename touches code, `rename` carries it out.
 
 ## Why randomized selection
 

@@ -1,0 +1,25 @@
+{
+  "name": "repertoire",
+  "description": "Tad Thorley's skills for coding agents",
+  "owner": {
+    "name": "Tad Thorley"
+  },
+  "plugins": [
+    {
+      "name": "repertoire",
+      "description": "Naming and domain-modeling skills: kaleidonym, glossary, drift, rename, contexts, scenarios, decide, and model-session",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/kaleidonym",
+        "./skills/glossary",
+        "./skills/drift",
+        "./skills/rename",
+        "./skills/contexts",
+        "./skills/scenarios",
+        "./skills/decide",
+        "./skills/model-session"
+      ]
+    }
+  ]
+}
