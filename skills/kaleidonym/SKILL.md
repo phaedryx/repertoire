@@ -122,7 +122,7 @@ Thing: a Rails model `AccessGrant`, one row per user per resource, with an `acce
 
 ## After the Pick
 
-Kaleidonym proposes; it never writes a glossary or renames code. When the user accepts a Pick in a repo that keeps a glossary, offer the entry in one line — the Pick as the term, the current name under `_Avoid:_` — and leave writing it to the `glossary` skill. The other candidates do not go on `_Avoid:_`: they were reframings nobody used, not synonyms anyone needs warning off. If the rename touches code, `rename` carries it out.
+Kaleidonym proposes; it never writes a glossary or renames code. When the user accepts a Pick in a repo that keeps a glossary, offer the entry in the glossary's own format — the Pick as the `##` term, a one-sentence definition, the current name under `_Avoid:_` with its reason — and leave writing it to the `glossary` skill. The other candidates do not go on `_Avoid:_`: they were reframings nobody used, not synonyms anyone needs warning off. If the rename touches code, `rename` carries it out.
 
 ## Why randomized selection
 

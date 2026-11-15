@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+# Check that the suite's own bookkeeping agrees with itself:
+# every skill in skills/ is listed in the marketplace and the README,
+# and every "Owns `path`" claim matches the owner table in glossary.
+import json
+import re
+import sys
+from pathlib import Path
+
+root = Path(__file__).resolve().parent.parent
+errors = []
+
+on_disk = sorted(p.parent.name for p in root.glob("skills/*/SKILL.md"))
+
+marketplace = json.loads((root / ".claude-plugin/marketplace.json").read_text())
+listed = sorted(
+    Path(s).name for plugin in marketplace["plugins"] for s in plugin.get("skills", [])
+)
+for name in sorted(set(on_disk) - set(listed)):
+    errors.append(f"skills/{name} is not listed in .claude-plugin/marketplace.json")
+for name in sorted(set(listed) - set(on_disk)):
+    errors.append(f"marketplace.json lists {name}, but skills/{name}/SKILL.md doesn't exist")
+
+readme = (root / "README.md").read_text()
+in_readme = set(re.findall(r"\]\(skills/([\w-]+)\)", readme))
+for name in sorted(set(on_disk) - in_readme):
+    errors.append(f"skills/{name} has no row in the README table")
+for name in sorted(in_readme - set(on_disk)):
+    errors.append(f"README links skills/{name}, which doesn't exist")
+
+glossary = (root / "skills/glossary/SKILL.md").read_text()
+table = {}
+for path, owner in re.findall(r"^\| `([^`]+)` \| `([\w-]+)` \|$", glossary, re.M):
+    if path in table:
+        errors.append(f"glossary's owner table lists {path} twice")
+    table[path] = owner
+    if owner not in on_disk:
+        errors.append(f"glossary's owner table gives {path} to {owner}, which isn't a skill")
+
+for name in on_disk:
+    text = (root / f"skills/{name}/SKILL.md").read_text()
+    for path in re.findall(r"^Owns `([^`]+)`", text, re.M):
+        if table.get(path) != name:
+            errors.append(
+                f"skills/{name} says it owns {path}, but glossary's table gives it to {table.get(path)}"
+            )
+
+for e in errors:
+    print(f"check-suite: {e}", file=sys.stderr)
+if not errors:
+    print(f"check-suite: {len(on_disk)} skills, marketplace, README, and ownership agree")
+sys.exit(1 if errors else 0)
