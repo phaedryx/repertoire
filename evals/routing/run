@@ -65,8 +65,9 @@ def first_skill(query, plugin, cwd, model, max_turns, timeout=240):
 
 
 def passes(got, expect):
-    # "none" in expect accepts any skill outside the suite, or no skill at all.
-    return got in expect or ("none" in expect and got not in suite)
+    # Exact match only. "none" means no skill was called; an outside skill that
+    # counts as right has to be listed by name ("other:plan-story").
+    return got in expect
 
 
 def main():

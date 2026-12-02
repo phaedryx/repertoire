@@ -9,11 +9,11 @@ description: >-
 
 # Glossary
 
-Owns `GLOSSARY.md`. It is the only skill in the suite that writes to it; the others propose entries and this skill decides.
+Owns `GLOSSARY.md` and `docs/agents/domain.md`. It is the only skill in the suite that writes to either; the others propose entries and this skill decides.
 
 ## Where the domain docs live
 
-Default paths, overridable in `docs/agents/domain.md` (read it first if it exists):
+Default paths, overridable in `docs/agents/domain.md`. Read that file first if it exists; every path in this skill, and in its siblings, means the resolved one.
 
 | File | Owner |
 |---|---|
@@ -51,7 +51,7 @@ Entries are sorted alphabetically by term. A term that means different things in
 
 ## How to work
 
-1. **Read before asking.** Read `GLOSSARY.md`, then the code the term lives in. A question the code already answers is a wasted question.
+1. **Read before asking.** Read the glossary at its resolved path, then the code the term lives in. A question the code already answers is a wasted question.
 2. **Challenge one term at a time.** For a contested term, ask: what does it refer to, what does it not refer to, and which words are people using for it today? Test the answer against a concrete case ("so a package sold in two states is one package or two?").
 3. **Stop at precision, not at a name.** If the concept is clear but no word fits, hand it to `kaleidonym` rather than inventing one here.
 4. **Propose the diff, then write.** Show the entry as it will land and write it only after the user agrees. Write each settled term when it settles, not in a summary at the end.

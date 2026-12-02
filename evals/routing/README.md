@@ -10,17 +10,18 @@ evals/routing/run --skills /path/to/candidate  # measure an edited copy
 
 It needs a logged-in `claude` CLI and makes one model call per query per rep, so it runs by hand, not in CI. Run it before keeping any change to a skill's `description`, against the current `skills/` and then against the edited copy.
 
-- `queries.json` holds each query and the skills that count as right. `none` accepts any skill outside the suite, or no skill at all.
+- `queries.json` holds each query and the skills that count as right. Matching is exact: `none` means no skill was called, and an outside skill counts only when it's listed by name (`other:plan-story`). So a personal skill that grabs a suite query shows up as a miss, not a pass.
 - `fixture/` is a small made-up Rails app. Each run copies it into a fresh git repo. Without a repo to look at, the model explores until it runs out of turns and never picks a skill, so an empty directory reports false misses.
 
 ## What it can and can't tell you
 
-Baseline (2026-11-15, current descriptions): 142 of 147 runs routed as expected. Every phrasing a multi-model review predicted would collide routed correctly. The two rows that miss are under-triggering on terse phrasing, not collisions:
+Baseline (2026-12-02, exact-match scoring, current descriptions): 141 of 147 runs routed as expected. The earlier 142/147 (2026-11-15) counted any outside skill as `none`, so the two numbers aren't directly comparable. Every phrasing a multi-model review predicted would collide routed correctly. None of the misses is a collision between siblings:
 
-- `h-edgecase-domain`: the model works through the edge case itself instead of loading `scenarios`.
-- `h-whatcall-existing-short`: picks `glossary` about half the time and otherwise answers directly.
+- `h-whatcall-existing-short` (0/3; about half on 2026-11-15): the model answers directly instead of loading `glossary`.
+- `h-edgecase-domain` (1/3): the model works through the edge case itself instead of loading `scenarios`.
+- `h-stale-docs` (2/3): one run loaded a personal `document-it` skill. Under the old scoring that counted as a pass; under exact matching it's a miss. It depends on the skills installed on the machine running the eval, not on the suite.
 
-They are the place to start if you tune the `scenarios` or `glossary` descriptions.
+The first two are the place to start if you tune the `scenarios` or `glossary` descriptions.
 
 It is better at catching a skill that fires when it shouldn't than one that stops firing. The skill names carry most of the routing. Cutting `decide`'s description to one line still routed 17 of 18 of its runs.
 

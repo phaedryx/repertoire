@@ -13,6 +13,8 @@ Owns `docs/domain/contexts.md` (or the path `docs/agents/domain.md` sets). Earn 
 
 ## Step 0 — find the collision
 
+Read `docs/agents/domain.md` first if it exists; every path in this skill means the resolved one.
+
 Start from a word, not a diagram. Take the term the user named, or the glossary's context-prefixed entries, and find every place it is used: models, tables, services, UI copy, and the teams or docs that use it. For each place, write one sentence on what the word means *there*. If every sentence says the same thing, there is no boundary; say so and stop.
 
 ## Step 1 — draw the boundaries
@@ -49,4 +51,4 @@ Keep one section per context and one line per translation. A context map that ne
 - When a word is so overloaded that prefixing isn't enough, suggest `kaleidonym` for one side.
 - If drawing a boundary is a hard-to-reverse choice (a service split, a schema split), suggest recording it with `decide`.
 
-Propose the change to `contexts.md` as a diff and write it only after the user agrees.
+Propose the change to the contexts file as a diff and write it only after the user agrees.

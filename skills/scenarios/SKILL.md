@@ -13,7 +13,7 @@ Owns `docs/domain/invariants.md` (or the path `docs/agents/domain.md` sets). Abs
 
 ## Step 0 — read the model
 
-Read the glossary, `contexts.md` if present, and the code for the concepts the feature touches. List the concepts in play and their relationships in a few lines, so the scenarios test the model as it is, not as remembered.
+Read `docs/agents/domain.md` first if it exists; it can move any domain doc, and every path in this skill means the resolved one. Then read the glossary, the contexts file if present, and the code for the concepts the feature touches. List the concepts in play and their relationships in a few lines, so the scenarios test the model as it is, not as remembered.
 
 ## Step 1 — write scenarios
 
@@ -36,7 +36,7 @@ Ask the user at each stop rather than guessing; the point is to surface what the
 
 ## Step 3 — record
 
-Propose invariants for `docs/domain/invariants.md`, one per line, each with the scenario that revealed it and where it is (or isn't yet) enforced:
+Propose invariants for the invariants file (`docs/domain/invariants.md` unless moved), one per line, each with the scenario that revealed it and where it is (or isn't yet) enforced:
 
 ```markdown
 - A package belongs to exactly one jurisdiction at a time. (Acme adds Texas; enforced: unique index on product_packages.jurisdiction_id)

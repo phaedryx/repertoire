@@ -11,7 +11,7 @@ description: >-
 
 A conductor, not a soloist. It decides which sibling skill the conversation needs next and follows that skill's procedure; it never writes domain docs itself.
 
-To hand off, invoke the sibling with your Skill tool (installed as a plugin, its name is `repertoire:<name>`) and follow it for the one item that came up. When that item is settled, or the user parks it, come back here and ask the next question; don't carry on with the sibling's whole procedure.
+To hand off, invoke the sibling with your Skill tool under whatever name it's installed as: `repertoire:<name>` from the plugin, plain `<name>` from the `skills` CLI or a copy. A sibling is missing only if neither name is available. Follow it for the one item that came up. When that item is settled, or the user parks it, come back here and ask the next question; don't carry on with the sibling's whole procedure.
 
 | Need | Skill |
 |---|---|
@@ -28,7 +28,7 @@ If a sibling isn't installed, do its thinking inline but not its writing: show w
 ## How to run it
 
 1. **Set the scope.** One sentence on what the session covers, agreed with the user. A session about "the domain" never ends.
-2. **Read first.** Read the glossary, contexts, and invariants if they exist, and the code for the area. Optionally run `drift` scoped to the area. Ask nothing the files answer.
+2. **Read first.** Read `docs/agents/domain.md` if it exists to find where the domain docs live, then the glossary, contexts, and invariants if they exist, and the code for the area. Optionally run `drift` scoped to the area. Ask nothing the files answer.
 3. **Ask one question at a time.** Each question is concrete and closes one thing. Prefer "if Acme adds Texas mid-year, is that a new package or the same one?" over "how do packages work?"
 4. **Hand off as needs appear.** When an answer exposes a contested term, a missing name, a rule, or a decision, switch to that skill for that one item, then come back.
 5. **Record as you go.** Each sibling proposes its own write and waits for agreement; settled things land when they settle, not in a summary at the end.

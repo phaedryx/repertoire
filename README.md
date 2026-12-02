@@ -71,9 +71,9 @@ pip install skills-ref==0.1.1   # once (installs the `agentskills` CLI)
 ./bin/validate           # checks every skill in skills/
 ```
 
-Besides the per-skill format check, `bin/validate` runs `bin/check-suite`, which fails when a skill is missing from the marketplace or this README's table, or when a skill's "Owns" line disagrees with the owner table in `glossary`. When the `claude` CLI is on the path, it also runs `claude plugin validate .`.
+Besides the per-skill format check, `bin/validate` runs `bin/check-suite`. It fails when a skill is missing from the marketplace (its `skills` list or its description) or from this README's table. It also fails when the skills' "Owns" lines and the owner table in `glossary` disagree in either direction, or when two skills claim the same file. When the `claude` CLI is on the path, `bin/validate` also runs `claude plugin validate .`.
 
-CI runs the same check on every push and pull request.
+CI runs `bin/validate` on every push and pull request. CI has no `claude` CLI, so the plugin manifest check runs only locally.
 
 Before changing a skill's `description`, run the routing eval in [`evals/routing`](evals/routing) against the current `skills/` and against the edited copy. It needs a logged-in `claude` CLI, so it isn't part of CI.
 
