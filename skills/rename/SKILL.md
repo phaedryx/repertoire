@@ -32,7 +32,7 @@ Propose an ordered plan and get agreement on it. Defaults:
 - **Internal code and copy** change in one step.
 - **Persisted names** change only with a migration, and only if the user wants them changed; leaving a table under its old name with a mapping in the model is a legitimate end state. Say which this plan does.
 - **Public names** get an alias or a deprecation period, never a hard switch, unless the user confirms no outside caller exists.
-- **Each step is its own commit**, so a reviewer can follow it and a revert stays small.
+- **Each step is reviewable on its own**, so a reviewer can follow it and a revert stays small. If the user wants commits, make one per step; don't commit unasked.
 
 ## Step 3 — change
 

@@ -11,6 +11,8 @@ description: >-
 
 Owns `docs/adr/` (or the path `docs/agents/domain.md` sets). Most decisions don't deserve an ADR; a folder full of trivial ones buries the few that matter.
 
+Read `docs/agents/domain.md` first if it exists; every path in this skill means the resolved one.
+
 ## The bar
 
 Write an ADR only if all three hold. Check them out loud with the user:
@@ -23,7 +25,7 @@ If any test fails, say which and suggest where the information belongs instead: 
 
 ## The record
 
-Follow the repo's existing ADR format if `docs/adr/` already has one. Otherwise number sequentially (`0007-package-per-jurisdiction.md`) and use:
+Follow the repo's existing ADR format if the ADR directory (`docs/adr/` unless moved) already has one. Otherwise number sequentially (`0007-package-per-jurisdiction.md`) and use:
 
 ```markdown
 # 7. One package per jurisdiction
