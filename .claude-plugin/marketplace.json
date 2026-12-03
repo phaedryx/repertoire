@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "repertoire",
-      "description": "Naming and domain-modeling skills: kaleidonym, glossary, drift, rename, contexts, scenarios, decide, and model-session",
+      "description": "Naming and domain-modeling skills (kaleidonym, glossary, drift, rename, contexts, scenarios, decide, and model-session), plus working-style skills (you-are-here and follow-through)",
       "source": "./",
       "strict": false,
       "skills": [
@@ -18,7 +18,9 @@
         "./skills/contexts",
         "./skills/scenarios",
         "./skills/decide",
-        "./skills/model-session"
+        "./skills/model-session",
+        "./skills/you-are-here",
+        "./skills/follow-through"
       ]
     }
   ]

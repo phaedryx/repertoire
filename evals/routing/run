@@ -20,7 +20,6 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 here = Path(__file__).resolve().parent
-suite = {"kaleidonym", "glossary", "drift", "rename", "contexts", "scenarios", "decide", "model-session"}
 # A session-start hook can make this fire before anything else; it says nothing about routing.
 ignored = {"superpowers:using-superpowers", "using-superpowers"}
 
@@ -82,6 +81,7 @@ def main():
     ap.add_argument("--out", help="write per-query results as JSON")
     args = ap.parse_args()
 
+    suite = {p.parent.name for p in Path(args.skills).glob("*/SKILL.md")}
     shadows = sorted(n for n in suite if (Path.home() / ".claude/skills" / n).exists())
     if shadows:
         print(f"warning: ~/.claude/skills also has {', '.join(shadows)}; those copies compete "

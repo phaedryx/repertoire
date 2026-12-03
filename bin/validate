@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 # Validate every skill in skills/ against the Agent Skills standard.
 # Uses the skills-ref library, whose CLI is `agentskills`. Install: pip install skills-ref
+#
+# The standard rejects frontmatter fields it doesn't define. A few Claude Code
+# extensions are worth keeping anyway (other agents ignore them), so a skill
+# that uses one is checked here, then validated as a copy with those lines
+# removed. Any other unknown field still fails.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -10,11 +15,46 @@ if ! command -v agentskills >/dev/null 2>&1; then
   exit 127
 fi
 
+# Claude Code frontmatter fields allowed beyond the standard, each a boolean.
+extensions='disable-model-invocation|user-invocable'
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
 status=0
 for dir in skills/*/; do
   [ -f "${dir}SKILL.md" ] || continue
   echo "== ${dir}"
-  agentskills validate "$dir" || status=1
+  name=$(basename "$dir")
+
+  # The frontmatter is everything between the first two `---` lines.
+  frontmatter=$(awk 'NR == 1 && /^---$/ { on = 1; next } on && /^---$/ { exit } on' "${dir}SKILL.md")
+  used=$(printf '%s\n' "$frontmatter" | grep -E "^(${extensions}):" || true)
+
+  if [ -z "$used" ]; then
+    agentskills validate "$dir" || status=1
+    continue
+  fi
+
+  if bad=$(printf '%s\n' "$used" | grep -Ev "^(${extensions}): *(true|false) *$"); then
+    echo "Validation failed for ${dir}:" >&2
+    echo "  - Claude Code extension fields must be true or false: ${bad}" >&2
+    status=1
+    continue
+  fi
+
+  # Validate a copy without the extension lines. The copy keeps the directory
+  # name, because the standard requires `name` to match it.
+  rm -rf "${tmp:?}/${name}"
+  cp -R "$dir" "$tmp/$name"
+  awk -v ext="^(${extensions}):" '
+    NR == 1 && /^---$/ { fm = 1; print; next }
+    fm && /^---$/      { fm = 0 }
+    fm && $0 ~ ext     { next }
+    { print }
+  ' "${dir}SKILL.md" > "$tmp/$name/SKILL.md"
+  # Report against the real path, not the temporary copy.
+  agentskills validate "$tmp/$name" 2>&1 | sed "s|${tmp}/${name}|${dir%/}|g" || status=1
 done
 
 echo "== suite"
