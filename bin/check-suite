@@ -5,6 +5,7 @@
 # match in both directions, with one owner per path.
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -70,6 +71,17 @@ for name in sorted(user_only):
     frontmatter = path.read_text().split("\n---", 1)[0]
     if not re.search(r"^disable-model-invocation: *true *$", frontmatter, re.M):
         errors.append(f"skills/{name} must set `disable-model-invocation: true`; it runs only when the user asks")
+
+# follow-through's SessionStart hook prints the cards table from between its
+# markers, and exits quietly when it finds nothing. So a moved marker or a
+# reworded header turns the hook into a silent no-op; catch that here.
+cards_script = root / "skills/follow-through/scripts/cards.sh"
+if cards_script.exists():
+    out = subprocess.run(["sh", str(cards_script)], capture_output=True, text=True).stdout
+    header = "| When you catch yourself thinking | Do this instead |"
+    rows = [l for l in out.splitlines() if l.startswith("| ") and not l.startswith("| ---")]
+    if header not in out or len(rows) < 2:
+        errors.append("follow-through's cards.sh doesn't print the cards table; check the cards:begin/end markers and the header row")
 
 for plugin in marketplace["plugins"]:
     blurb = plugin.get("description", "")

@@ -10,7 +10,11 @@ a session.
 import json
 import sys
 
-ACTING_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit", "Bash"}
+# Claude Code's tool names, as they appear in transcript tool_use blocks. When
+# Claude Code renames or adds a tool that edits files or runs commands, add it
+# here. Agent (Task in older versions) is in the set because a turn that hands
+# its edits to a subagent records Agent in this transcript, not Edit.
+ACTING_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit", "Bash", "Agent", "Task"}
 
 REASON = """Before ending this turn, check your reply against follow-through:
 1. What failed or isn't done (including anything stubbed or deferred)? Say it first.

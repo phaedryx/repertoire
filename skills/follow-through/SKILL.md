@@ -13,6 +13,10 @@ Agents rarely fail for lack of knowing what to do. They know to run the tests, r
 
 Following through means finishing what was asked. It never means widening the task: scope stays exactly what the user set.
 
+## When this is in effect
+
+The rules below apply for the rest of the session once this skill is loaded. A model loads it on its own only when the user signals unfinished or handed-back work ("you said it was done", "run them yourself"). It doesn't load just because a turn edits code. To have it in effect for every turn from the start, install the hooks below (Claude Code) or put it in the agent's always-on instructions (see "Without Claude Code hooks").
+
 ## Cards
 
 Each row pairs a thought that sounds reasonable at the time with what to do instead. When you notice the thought, do the action.
@@ -66,7 +70,7 @@ When the user corrects a belief you acted on (not a typo, but a plausible assump
 A skill loaded at the start of a session fades by the hundredth tool call. In Claude Code, two hooks put the cards back where the decisions happen. They aren't installed with the plugin, so adding them is an explicit opt-in:
 
 - `scripts/cards.sh` (SessionStart) puts the cards table in context at the start of every session.
-- `scripts/stop-check.py` (Stop) asks once for the report above, only on turns that edited files or ran commands. It never asks twice in a row, so it can't loop.
+- `scripts/stop-check.py` (Stop) asks once for the report above, only on turns that edited files, ran commands, or delegated to a subagent. It never asks twice in a row, so it can't loop.
 
 Add them to a project's `.claude/settings.json` to cue one repo, or to `~/.claude/settings.json` to cue every session. Replace `SKILL_DIR` with the absolute path to this skill's directory. Use a stable copy (a clone or `~/.claude/skills/follow-through`), not the plugin cache: the cache path contains the plugin version and changes on every update.
 
@@ -84,6 +88,12 @@ Add them to a project's `.claude/settings.json` to cue one repo, or to `~/.claud
 ```
 
 Both scripts exit quietly on any error, so a broken hook never blocks a session.
+
+`stop-check.py` reads Claude Code's transcript format and matches Claude Code's tool names. Other harnesses use different hook protocols and tool names, so it does nothing there.
+
+### Without Claude Code hooks
+
+In Cursor, Codex, and other agents that read Agent Skills, installing this skill gives you the text but no cues. To get the same effect, put two lines in the agent's always-on instructions (Cursor rules, `AGENTS.md`, or the equivalent). The first loads this skill at the start of any coding task. The second says to check "Before ending a turn" before ending one that edited files or ran commands.
 
 ## Credits
 

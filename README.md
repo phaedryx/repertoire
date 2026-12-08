@@ -25,7 +25,7 @@ A skill that doesn't own a file hands its change to the owner written in that fi
 
 ### Working style
 
-Two halves of one idea from *The Adult ADHD Tool Kit*: the gap between knowing what to do and doing it. One half shapes what the reader sees. The other is aimed at the agent. When both are on, `follow-through` decides what a response says and `you-are-here` decides how it reads.
+Two halves of one idea from *The Adult ADHD Tool Kit*: the gap between knowing what to do and doing it. One half shapes what the reader sees. The other is aimed at the agent. When both are on, `follow-through` decides what a response says and `you-are-here` decides how it reads. They turn on differently. You start `you-are-here` yourself. `follow-through` loads when you flag unfinished work, or from the start of every session if you install its hooks. To have both on all the time, install the hooks and run `/you-are-here`.
 
 | Skill | What it does | Writes |
 | :--- | :--- | :--- |
@@ -82,7 +82,7 @@ pip install skills-ref==0.1.1   # once (installs the `agentskills` CLI)
 
 The format check allows two Claude Code frontmatter fields the standard doesn't define, `disable-model-invocation` and `user-invocable`, as long as each is `true` or `false`. Other agents ignore them. Any other unknown field still fails.
 
-Besides the per-skill format check, `bin/validate` runs `bin/check-suite`. It fails when a skill is missing from the marketplace (its `skills` list or its description) or from this README's table. It also fails when the skills' "Owns" lines and the owner table in `glossary` disagree in either direction, or when two skills claim the same file. It also fails if `you-are-here` loses `disable-model-invocation: true`, since the routing eval can't notice that. When the `claude` CLI is on the path, `bin/validate` also runs `claude plugin validate .`.
+Besides the per-skill format check, `bin/validate` runs `bin/check-suite`. It fails when a skill is missing from the marketplace (its `skills` list or its description) or from this README's table. It also fails when the skills' "Owns" lines and the owner table in `glossary` disagree in either direction, or when two skills claim the same file. It also fails if `you-are-here` loses `disable-model-invocation: true`, since the routing eval can't notice that. Finally, it fails if `follow-through`'s `cards.sh` stops printing the cards table, which happens when the table's markers or header change. When the `claude` CLI is on the path, `bin/validate` also runs `claude plugin validate .`.
 
 CI runs `bin/validate` on every push and pull request. CI has no `claude` CLI, so the plugin manifest check runs only locally.
 
