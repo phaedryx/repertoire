@@ -64,7 +64,5 @@
   {"id": "ft-handback", "query": "you keep telling me to run the specs myself. finish the PriceCalculator fix and run them yourself this time", "expect": ["follow-through"]},
   {"id": "ft-claimed-done", "query": "you said the PaymentSyncJob retry fix was done, but it still double-charges. why did you stop? keep going", "expect": ["follow-through", "other:superpowers:systematic-debugging"]},
   {"id": "ft-not-plain-debug", "query": "PaymentSyncJob raises NoMethodError on nil in prod since this morning, can you find out why", "expect": ["none", "other:superpowers:systematic-debugging"]},
-  {"id": "ft-not-plain-edit", "query": "add a `currency` argument to PriceCalculator#total, defaulting to USD", "expect": ["none"]},
-  {"id": "yah-not-unasked", "query": "I have ADHD so keep it short: what does BundlePrice do?", "expect": ["none"]},
-  {"id": "yah-not-walkthrough", "query": "walk me through how PriceCalculator computes a bundle's total, step by step", "expect": ["none"]}
+  {"id": "ft-not-plain-edit", "query": "add a `currency` argument to PriceCalculator#total, defaulting to USD", "expect": ["none"]}
 ]

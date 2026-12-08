@@ -58,6 +58,19 @@ for path, owner in table.items():
     elif len(claimants) > 1:
         errors.append(f"{path} is claimed by more than one skill: {', '.join(claimants)}")
 
+# Skills that must only run when the user asks. The routing eval can't catch
+# the flag going missing (the model rarely picks a style skill unprompted), so
+# check the frontmatter directly.
+user_only = {"you-are-here"}
+for name in sorted(user_only):
+    path = root / f"skills/{name}/SKILL.md"
+    if not path.exists():
+        errors.append(f"check-suite expects skills/{name} to exist and be user-only")
+        continue
+    frontmatter = path.read_text().split("\n---", 1)[0]
+    if not re.search(r"^disable-model-invocation: *true *$", frontmatter, re.M):
+        errors.append(f"skills/{name} must set `disable-model-invocation: true`; it runs only when the user asks")
+
 for plugin in marketplace["plugins"]:
     blurb = plugin.get("description", "")
     for name in on_disk:
