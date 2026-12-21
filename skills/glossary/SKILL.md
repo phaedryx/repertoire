@@ -52,7 +52,7 @@ Entries are sorted alphabetically by term. A term that means different things in
 
 One file with prefixed entries works for a handful of contexts. When most entries need a prefix, or each context belongs to a different team in a separate package, the file stops reading as one language. The suite has no glossary-per-context layout, so say that plainly instead of splitting the file on your own.
 
-## How to work
+## Settling a term
 
 1. **Read before asking.** Read the glossary at its resolved path, then the code the term lives in. A question the code already answers is a wasted question.
 2. **Challenge one term at a time.** For a contested term, ask: what does it refer to, what does it not refer to, and which words are people using for it today? Test the answer against a concrete case ("so a package sold in two states is one package or two?").

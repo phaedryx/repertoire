@@ -20,11 +20,11 @@ If the user names an area (a feature, a directory, a context), limit checks 1–
 Run these in order; each is a separate section of the report.
 
 1. **Avoided words in use.** For each word on an `_Avoid:_` list, `rg` it (case-insensitive, with snake, camel, and Pascal forms) across code, the current schema (`db/schema.rb`, `structure.sql`, or equivalent — not migration files, which record history), locale files, and product docs. Separate *identifiers* (costly: a rename) from *copy and comments* (cheap: an edit). Ignore matches in the glossary itself, in CHANGELOGs, and in ADRs: an ADR's wording records history. Whether an ADR's decision still holds is a separate question, and check 8 asks it.
-2. **Broken mappings.** For each `_Code:_` identifier, confirm it still exists. A missing one usually means a rename happened without the glossary. Also check every bolded term inside a definition against the entries' `##` headings (a plural or possessive ending outside the bold is fine); a bold with no matching entry is a broken link.
+2. **Broken references.** For each `_Code:_` identifier, confirm it still exists. A missing one usually means a rename happened without the glossary. Also check every bolded term inside a definition against the entries' `##` headings (a plural or possessive ending outside the bold is fine); a bold with no matching entry is a broken link.
 3. **Orphan terms.** Glossary terms with no `_Code:_` and no use anywhere in code or copy. These are candidates for removal, not proof: a term can be live in conversation and absent from code.
 4. **Unglossed concepts.** The most-referenced model, table, and enum names that no glossary entry claims through its term or its `_Code:_`. Rank by reference count and report the top ten at most; an exhaustive list is noise.
-5. **Disputed words.** If the repo has an issue tracker CLI available (`gh`, or another configured in `docs/agents/domain.md`), search recent open issues for avoided words and orphan terms. A debate in an issue is evidence the glossary hasn't settled something, or settled it and nobody noticed. Also list open issues titled `Parked term: <term>`: that is where `glossary` files a term the user parked, and one left open for months is a decision nobody is making.
-6. **Size.** Count entries and compare with the glossary three months ago: `git log -1 --format=%H --before="3 months ago" -- <glossary path>`, then `git show <sha>:<glossary path>`. If that finds nothing, the glossary is younger than three months; compare with its first commit instead and say so. If `git show` fails (a shallow clone, rewritten history), report the current count alone and say the history isn't available. A glossary that only ever grows is a warning sign; say whether it has ever shrunk.
+5. **Unsettled terms.** If the repo has an issue tracker CLI available (`gh`, or another configured in `docs/agents/domain.md`), search recent open issues for avoided words and orphan terms. A debate in an issue is evidence the glossary hasn't settled something, or settled it and nobody noticed. Also list open issues titled `Parked term: <term>`: that is where `glossary` files a term the user parked, and one left open for months is a decision nobody is making.
+6. **Glossary growth.** Count entries and compare with the glossary three months ago: `git log -1 --format=%H --before="3 months ago" -- <glossary path>`, then `git show <sha>:<glossary path>`. If that finds nothing, the glossary is younger than three months; compare with its first commit instead and say so. If `git show` fails (a shallow clone, rewritten history), report the current count alone and say the history isn't available. A glossary that only ever grows is a warning sign; say whether it has ever shrunk.
 7. **Enforcement claims.** If the invariants file exists, check every `enforced:` that names a mechanism (an index, a validation, a constraint) and confirm it still exists. A stale "enforced" line is worse than "nowhere yet": it reads as a guarantee. Do the same for the directories in the contexts file's `Code:` lines.
 9. **Misfiled rules.** Search each entry's definition for *must*, *should*, *when*, *always*, *never*, and *only if*. Each is a sign that the definition is carrying a rule or a behavior: a rule that must always hold belongs to `scenarios`, a behavior to the issue or the spec. Read the sentence before reporting it; "the date when an **Order** ships" is still a definition. A rule left in a definition never gets an `enforced:` line, so nobody checks whether the code holds to it.
 8. **Stale decisions.** If the ADR directory exists, take each ADR whose status is `accepted` (an ADR with no status line counts as accepted). For the identifiers its decision names in backticks (the opening paragraph, or a Decision section in an older format, not the rejected options), confirm each still exists. A missing one means the identifier was renamed or the code moved on from the decision; say which it looks like. Also report how many ADRs are accepted and whether any has ever been superseded, retired, or deleted. `git log --diff-filter=D --name-only --format= -- <adr dir>` lists deleted ADRs; name each one, so a gap in the numbering has an explanation. Years of ADRs with none ever retired is the same warning sign as a glossary that never shrinks.
@@ -36,14 +36,14 @@ Run these in order; each is a separate section of the report.
 
 **Avoided words in use**
 - `bundle` — 14 identifiers in 6 files (app/models/bundle_price.rb, …), 3 copy strings; → rename
-**Broken mappings**
+**Broken references**
 - Package → `ProductPackage` not found; did it become `Package`? → glossary
 - Invoice bolds **Order**, which has no entry; → glossary
 **Orphan terms**
 - Tier — no code, no copy; → glossary (remove or confirm)
 **Unglossed concepts**
 - `Jurisdiction` — 412 references; → glossary
-**Disputed in issues**
+**Unsettled terms**
 - #1234 uses "plan" and "package" interchangeably; → glossary
 - #1301 "Parked term: Tier" opened 2026-08-02, still open; → glossary
 **Enforcement claims**
@@ -60,4 +60,4 @@ Every finding ends with the skill that fixes it. Leave out empty sections rather
 
 ## Ranking
 
-Put first whatever will cost the most later: an avoided word spreading in identifiers beats one stuck in old copy, a broken mapping beats an orphan, and a stale "enforced" line or a stale accepted ADR beats both, because each reads as a guarantee. Say why in the closing line, in one sentence.
+Put first whatever will cost the most later: an avoided word spreading in identifiers beats one stuck in old copy, a broken reference beats an orphan, and a stale "enforced" line or a stale accepted ADR beats both, because each reads as a guarantee. Say why in the closing line, in one sentence.

@@ -38,7 +38,7 @@ Propose an ordered plan and get agreement on it. Defaults:
 
 Work layer by layer in the planned order. Run the test suite after each layer and stop on the first failure rather than pushing through. If the repo has no suite, say so before starting; the Step 4 sweep is then the only check, so read every remaining hit. Prefer the language's refactoring tools or LSP rename over text replacement where they exist; when replacing text, review each hit, because the old name inside a longer identifier or an unrelated sentence is a false match.
 
-## Step 4 — close the loop
+## Step 4 — sweep and hand off
 
 - `rg` the old name again and report every remaining hit with the reason it stays (alias, ADR, migration, deliberate).
 - Propose the glossary change for `glossary` to apply, written as the full entry in the glossary's format: the new term with its `_Code:_` updated, and the old name on `_Avoid:_` with a short reason. Don't write `GLOSSARY.md` yourself.

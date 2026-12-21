@@ -21,7 +21,7 @@ Write three to six scenarios, each a short concrete story:
 
 > Acme has employees in Utah and California. On March 3 they buy the Silver package. On April 10 they hire someone in Texas.
 
-Pick them to stress the model, not to confirm it: one ordinary case, then the boundaries — zero and many, the same thing twice, something changing midway, something being undone, two contexts disagreeing. If the user has a real case, use it first.
+Pick them to stress the model, not to confirm it: one ordinary case, then the edge cases — zero and many, the same thing twice, something changing midway, something being undone, two contexts disagreeing. If the user has a real case, use it first.
 
 ## Step 2 — walk them through
 

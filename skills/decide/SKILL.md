@@ -56,6 +56,6 @@ An accepted ADR is a live claim about the code, not just history, and `drift` ch
 - **Replaced by a new decision.** Write the new ADR and list the old approach among its options as `- **Previous option (ADR NNNN)**: why it fit then, and what changed.`, so the reason for the change sits next to the change. Set the old one's status to `superseded by NNNN` and link both ways.
 - **Dropped with no replacement** (the feature it governed is gone). Set the status to `retired YYYY-MM-DD: <one line on why>`.
 - **Only renamed.** If an identifier the ADR names was renamed and the decision still holds, update the name in place and say so in the commit. That changes the wording, not the decision.
-- **Fails the bar on a second look.** If an ADR was trivial from the start, propose deleting it. Git keeps it, and the commit that deletes it says why it failed the bar. The number is not reused. A folder of ADRs that only ever grows buries the ones that matter, just as a glossary does.
+- **Never met the bar.** If an ADR was trivial from the start, propose deleting it. Git keeps it, and the commit that deletes it says why it failed the bar. The number is not reused. A folder of ADRs that only ever grows buries the ones that matter, just as a glossary does.
 
 Propose each status change or deletion and make it only after the user agrees.
