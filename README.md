@@ -16,7 +16,7 @@ A suite for keeping a codebase's language honest. Each skill does one job, and e
 | [`rename`](skills/rename) | Carries out an agreed rename across code, schema, routes, and copy in reviewable steps. | code |
 | [`contexts`](skills/contexts) | Finds where a word means different things in different places and draws the boundaries. | `docs/domain/contexts.md` |
 | [`scenarios`](skills/scenarios) | Walks concrete cases through the model to find missing concepts and the rules that must always hold. | `docs/domain/invariants.md` |
-| [`decide`](skills/decide) | Records hard-to-reverse, surprising, traded-off decisions as ADRs, and nothing less. | `docs/adr/` |
+| [`decide`](skills/decide) | Records decisions that are hard to reverse, look like a mistake from the code alone, and were chosen over an option someone seriously wanted, as ADRs, and nothing less. | `docs/adr/` |
 | [`model-session`](skills/model-session) | Runs an interactive modeling session and calls the others as needs come up. | nothing |
 
 A repo can move any of these files by saying where in `docs/agents/domain.md`, one `key: path` line per moved doc (`glossary`, `contexts`, `invariants`, `adr`, plus `issues` for drift's issue tracker); `glossary` owns that file and shows the format.
@@ -90,7 +90,7 @@ Before changing a skill's `description`, run the routing eval in [`evals/routing
 
 ## Credits
 
-Parts of the naming and domain-modeling suite come from Matt Pocock's [`domain-modeling`](https://github.com/mattpocock/skills/tree/main/skills/engineering/domain-modeling) skill (MIT License, Copyright (c) 2026 Matt Pocock): `decide`'s three-part bar for an ADR, the short ADR, listing a replaced decision among the new ADR's options, and bolding cross-references inside `glossary` definitions.
+Several ideas in the naming and domain-modeling suite come from Matt Pocock's [`domain-modeling`](https://github.com/mattpocock/skills/tree/main/skills/engineering/domain-modeling) skill (MIT License, Copyright (c) 2026 Matt Pocock): `decide`'s three-part bar for an ADR and its "Hard to reverse" label, the short ADR, listing a replaced decision among the new ADR's options, bolding related terms inside `glossary` definitions, and the `_Avoid:_` field.
 
 ## License
 

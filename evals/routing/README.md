@@ -31,6 +31,8 @@ Distractor run (2026-12-21, a `domain-driven-design` stub whose description trig
 
 After `drift`'s description took on ADRs (2026-12-21, 55 queries): 153 of 165. The two new ADR queries routed 3/3 each: `h-adr-stale` to `drift` (0/3 on the old description, which routed it to nothing) and `h-adr-replaced` to `decide` (2/3 before). The other drift and decide queries held. Six misses came from a personal `follow-through` copy left in `~/.claude/skills` (`ft-handback`, `ft-claimed-done`); the other six are the two known misses.
 
+After `decide`'s description took the body's test labels (2026-12-21, its 8 queries, suite copies moved aside): 24 of 24, against 23 of 24 before; the one change was `h-adr-replaced` going from 2/3 to 3/3.
+
 It is better at catching a skill that fires when it shouldn't than one that stops firing. The skill names carry most of the routing. Cutting `decide`'s description to one line still routed 17 of 18 of its runs.
 
 A personal copy of a suite skill in `~/.claude/skills` competes with the plugin copy. Move it aside before a run; the runner warns when it finds one.

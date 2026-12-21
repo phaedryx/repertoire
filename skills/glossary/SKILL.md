@@ -43,8 +43,8 @@ _Code:_ `ProductPackage`, table `product_packages`
 _Avoid:_ bundle (marketing's word, means a discount), plan (already the billing plan)
 ```
 
-- **Definition:** one or two sentences on what the thing *is*. Not how it is built, not the spec, not open questions.
-- **Cross-references:** when a definition uses another glossary term, bold it, spelled exactly as that entry's `##` heading reads (`**Billing: Customer**` for a context-prefixed entry; a plural or possessive ending outside the bold is fine), and let the sentence say how the two relate. This is where the relationships between concepts get written down. Bold only terms that have an entry; a bold with no entry is a broken link, and `drift` reports it.
+- **Definition:** one or two sentences: the kind of thing it is, then what sets it apart from others of that kind. Not how it is built, not the spec, not open questions.
+- **Relationships:** when a definition uses another glossary term, bold it, spelled exactly as that entry's `##` heading reads (`**Billing: Customer**` for a context-prefixed entry; a plural or possessive ending outside the bold is fine), and join the two with a verb that says how they relate: an **Invoice** is sent *for* an **Order**, a **Package** is chosen *per* **Jurisdiction**. "Related to" and "see also" say nothing. Bold only terms that have an entry; a bold with no entry is a broken link, and `drift` reports it.
 - **`_Code:_`:** the identifiers that carry the term in code — class, table, enum, route. This is what lets `drift` and `rename` check the glossary against reality. Omit it for a concept with no code yet.
 - **`_Avoid:_`:** synonyms people actually use and shouldn't, each with a reason in a few words. A word nobody uses doesn't belong here.
 
@@ -57,7 +57,7 @@ One file with prefixed entries works for a handful of contexts. When most entrie
 1. **Read before asking.** Read the glossary at its resolved path, then the code the term lives in. A question the code already answers is a wasted question.
 2. **Challenge one term at a time.** For a contested term, ask: what does it refer to, what does it not refer to, and which words are people using for it today? Test the answer against a concrete case ("so a package sold in two states is one package or two?").
 3. **Stop at precision, not at a name.** If the concept is clear but no word fits, hand it to `kaleidonym` rather than inventing one here.
-4. **Propose the diff, then write.** Show the entry as it will land and write it only after the user agrees. Write each settled term when it settles, not in a summary at the end.
+4. **Propose the diff, then write.** Show the entry as it will land and write it only after the user agrees. Write it as soon as the user agrees, before the next question, so the rest of the session is checked against it.
 
 ## Proposals from siblings
 
@@ -65,7 +65,7 @@ One file with prefixed entries works for a handful of contexts. When most entrie
 
 ## What does not go in
 
-The most common failure is the glossary turning into a running spec. Refuse, and say where it belongs instead:
+The most common failure is the glossary turning into a spec: an entry that says *must*, *should* or *when* is carrying a rule or a behavior. Refuse, and say where it belongs instead:
 
 | Belongs elsewhere | Where |
 |---|---|
