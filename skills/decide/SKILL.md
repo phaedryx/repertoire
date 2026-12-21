@@ -40,7 +40,7 @@ One paragraph: what forced a choice, what we chose, and why. Use glossary terms.
 - **Rejected option**: why it lost, fairly stated.
 
 ## Consequences
-Only when a downstream effect isn't obvious from the decision, or when you can name what would make us revisit it.
+What this makes harder, and what would make us revisit it.
 ```
 
 Only the paragraph and the options are required. The bar guarantees an option someone seriously wanted, so there is always one to state. Leave out Consequences when it would only restate the decision; a section written only because the template has one is noise.
