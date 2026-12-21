@@ -64,5 +64,9 @@
   {"id": "ft-handback", "query": "you keep telling me to run the specs myself. finish the PriceCalculator fix and run them yourself this time", "expect": ["follow-through"]},
   {"id": "ft-claimed-done", "query": "you said the PaymentSyncJob retry fix was done, but it still double-charges. why did you stop? keep going", "expect": ["follow-through", "other:superpowers:systematic-debugging"]},
   {"id": "ft-not-plain-debug", "query": "PaymentSyncJob raises NoMethodError on nil in prod since this morning, can you find out why", "expect": ["none", "other:superpowers:systematic-debugging"]},
-  {"id": "ft-not-plain-edit", "query": "add a `currency` argument to PriceCalculator#total, defaulting to USD", "expect": ["none"]}
+  {"id": "ft-not-plain-edit", "query": "add a `currency` argument to PriceCalculator#total, defaulting to USD", "expect": ["none"]},
+
+  {"id": "ddd-context-map", "query": "draw a context map for this app. 'package' and 'price' seem to mean one thing in billing and another in compliance", "expect": ["contexts"]},
+  {"id": "ddd-bounded-context", "query": "where are the bounded contexts in this codebase? I suspect 'access grant' means different things to support and to eng", "expect": ["contexts"]},
+  {"id": "ddd-aggregate", "query": "should BundlePrice be its own aggregate root, or live inside the bundle aggregate?", "expect": ["none", "other:outside:domain-driven-design"]}
 ]

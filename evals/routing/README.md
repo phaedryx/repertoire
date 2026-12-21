@@ -3,14 +3,16 @@
 Checks which sibling skill Claude reaches for first, for queries where the suite's skills could plausibly compete: an agreed rename versus a name still being chosen, "what do we call" for an existing term versus a new one, a domain edge case versus a debugging question, and so on.
 
 ```bash
-evals/routing/run                              # 53 queries × 3 reps
+evals/routing/run                              # 56 queries × 3 reps
 evals/routing/run --only h-stale-docs --reps 9 # one query, more samples
 evals/routing/run --skills /path/to/candidate  # measure an edited copy
+evals/routing/run --distractors                # also load outside skills that compete
 ```
 
 It needs a logged-in `claude` CLI and makes one model call per query per rep, so it runs by hand, not in CI. Run it before keeping any change to a skill's `description`, against the current `skills/` and then against the edited copy.
 
 - `queries.json` holds each query and the skills that count as right. Matching is exact: `none` means no skill was called, and an outside skill counts only when it's listed by name (`other:plan-story`). So a personal skill that grabs a suite query shows up as a miss, not a pass.
+- `distractors/` holds outside skills that compete with the suite for the same phrases. `--distractors` loads them as a second plugin named `outside`, so a pick shows up as `other:outside:<name>` and counts as a miss unless a query lists it. Each one is a stub: the frontmatter copied verbatim from its source, with the body left out. That is a faithful routing test, because the model picks a skill from its name and description, and the body only loads after the pick. It's off by default, so baselines with and without it stay separate.
 - `fixture/` is a small made-up Rails app. Each run copies it into a fresh git repo. Without a repo to look at, the model explores until it runs out of turns and never picks a skill, so an empty directory reports false misses.
 
 ## What it can and can't tell you
@@ -24,6 +26,8 @@ Baseline (2026-12-02, exact-match scoring, current descriptions): 141 of 147 run
 The first two are the place to start if you tune the `scenarios` or `glossary` descriptions.
 
 Baseline with `you-are-here` and `follow-through` (2026-12-03, 55 queries): 152 of 165. Nine misses came from a personal `kaleidonym` copy that was left in `~/.claude/skills`, so they don't count against the suite. The other four are `h-whatcall-existing-short` (2/3) and `h-edgecase-domain` (0/3), the two known misses above. Neither new skill pulled any of the original queries, and `follow-through`'s "should not load" queries routed to nothing. That run also had two `you-are-here` queries, since removed: `you-are-here` sets `disable-model-invocation`, so the model never sees it, and those queries routed to nothing even with the flag deleted. The routing eval can't test it; `bin/check-suite` checks that the flag is still set instead. `follow-through`'s first description, which opened with a summary of what the skill does, loaded on 0 of its 6 runs. Opening with the situations that should load it ("you said it was done", "run them yourself") brought that to 6 of 6. It's the one change in this suite where the description, not the name, decided the routing.
+
+Distractor run (2026-12-21, a `domain-driven-design` stub whose description triggers on "ubiquitous language", "bounded context" and "context map"): the 12 queries where it could compete with `glossary` or `contexts` routed 35 of 36. The miss was `glossary-same-as` answering directly once (`none`), not the distractor; the suite's names won every overlapping phrase. The control, `ddd-aggregate`, went to the distractor 3 of 3 with it loaded and to nothing without it, which shows the distractor was really in the listing and not failing to load.
 
 It is better at catching a skill that fires when it shouldn't than one that stops firing. The skill names carry most of the routing. Cutting `decide`'s description to one line still routed 17 of 18 of its runs.
 
