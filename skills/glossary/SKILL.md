@@ -38,16 +38,19 @@ issues: linear
 
 ```markdown
 ## Package
-A set of products sold together at one price tier, chosen per jurisdiction.
+A set of **Product**s sold together at one price tier, chosen per **Jurisdiction**.
 _Code:_ `ProductPackage`, table `product_packages`
 _Avoid:_ bundle (marketing's word, means a discount), plan (already the billing plan)
 ```
 
 - **Definition:** one or two sentences on what the thing *is*. Not how it is built, not the spec, not open questions.
+- **Cross-references:** when a definition uses another glossary term, bold it, spelled exactly as that entry's `##` heading reads (`**Billing: Customer**` for a context-prefixed entry; a plural or possessive ending outside the bold is fine), and let the sentence say how the two relate. This is where the relationships between concepts get written down. Bold only terms that have an entry; a bold with no entry is a broken link, and `drift` reports it.
 - **`_Code:_`:** the identifiers that carry the term in code — class, table, enum, route. This is what lets `drift` and `rename` check the glossary against reality. Omit it for a concept with no code yet.
 - **`_Avoid:_`:** synonyms people actually use and shouldn't, each with a reason in a few words. A word nobody uses doesn't belong here.
 
 Entries are sorted alphabetically by term. A term that means different things in different parts of the system gets one entry per meaning, each prefixed with its context (`Billing: Customer`) and sorted under the term, so the meanings sit together. Use only context names that `contexts.md` already has; if the boundary isn't drawn yet, write one unprefixed entry, say it has more than one meaning, and suggest `contexts`.
+
+One file with prefixed entries works for a handful of contexts. When most entries need a prefix, or each context belongs to a different team in a separate package, the file stops reading as one language. The suite has no glossary-per-context layout, so say that plainly instead of splitting the file on your own.
 
 ## How to work
 

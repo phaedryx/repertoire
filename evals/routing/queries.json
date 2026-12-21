@@ -57,6 +57,8 @@
   {"id": "h-decide-trivial", "query": "we decided to use 2-space indentation in the ruby code. record that", "expect": ["decide", "none"]},
   {"id": "h-decide-why", "query": "document why we went with event sourcing for the audit log", "expect": ["decide"]},
   {"id": "h-decide-choose", "query": "help me decide between Sidekiq and GoodJob", "expect": ["none"]},
+  {"id": "h-adr-stale", "query": "are our ADRs still accurate? I suspect half of them describe code we've since ripped out", "expect": ["drift"]},
+  {"id": "h-adr-replaced", "query": "we're dropping event sourcing for the audit log and going back to plain tables. the ADR for it no longer holds, update the record", "expect": ["decide"]},
 
   {"id": "h-drift-after-rename", "query": "we finished the Bundle→Package rename last week. did we miss anything?", "expect": ["drift", "rename"]},
   {"id": "h-terminology-pr", "query": "check the terminology in this PR's copy changes before I merge", "expect": ["drift", "none"]},
