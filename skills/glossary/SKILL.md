@@ -58,6 +58,7 @@ One file with prefixed entries works for a handful of contexts. When most entrie
 2. **Challenge one term at a time.** For a contested term, ask: what does it refer to, what does it not refer to, and which words are people using for it today? Test the answer against a concrete case ("so a package sold in two states is one package or two?").
 3. **Stop at precision, not at a name.** If the concept is clear but no word fits, hand it to `kaleidonym` rather than inventing one here.
 4. **Propose the diff, then write.** Show the entry as it will land and write it only after the user agrees. Write it as soon as the user agrees, before the next question, so the rest of the session is checked against it.
+5. **Park the question, not an answer.** If the user can't settle a term yet, write nothing here; the glossary holds settled terms only. Say the open question in one line and who could answer it, and offer to file it as an issue titled `Parked term: <term>` in the tracker `drift` searches (`gh` unless `docs/agents/domain.md` names another). `drift` lists those issues, so a parked term isn't forgotten.
 
 ## Proposals from siblings
 
