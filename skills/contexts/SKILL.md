@@ -23,7 +23,18 @@ Where the meanings split, name the contexts after what they do (Billing, Fulfilm
 
 - **Owns:** the terms whose meaning it defines.
 - **Code:** the directories, engines, or services that make it up. A context whose code is spread everywhere is worth saying so plainly.
-- **Translates:** for each neighbour it talks to, how its terms map across the boundary ("Billing's Customer is Compliance's Organization, joined on `organization_id`").
+- **Translates:** for each neighbour it talks to, how its terms map across the boundary ("Billing's Customer is Compliance's Organization, joined on `organization_id`"), and the relationship, in parentheses after the neighbour's name.
+
+The relationship says whose model wins at the boundary. Usually one side is upstream, the one whose changes the other has to absorb. Name it, then say how the downstream side copes, as `(Compliance upstream; Billing translates)`:
+
+- **conforms:** uses the upstream's terms as they are. Cheap, but the upstream's model leaks in.
+- **translates:** maps them at the boundary, in one place (an anticorruption layer). Worth it when the downstream side is where the business's important rules live.
+
+Sometimes neither side wins:
+
+- **shares:** both sides edit the same piece of code and must agree on every change (a shared kernel). It takes no upstream: write `(Billing and Compliance share)`. Keep that piece small.
+
+Use only these three words, so the lines stay greppable. If neither side is upstream and they share no code, write `no upstream` and say why in one line; two contexts that change in lockstep are often one context.
 
 ## The file
 
@@ -34,13 +45,13 @@ Where the meanings split, name the contexts after what they do (Billing, Fulfilm
 Owns: Customer, Invoice, Plan
 Code: app/models/billing/, app/services/billing/
 Translates:
-- to Compliance: Customer → Organization (organization_id); Plan has no equivalent
+- to Compliance (Compliance upstream; Billing translates): Customer → Organization (organization_id); Plan has no equivalent
 
 ## Compliance
 Owns: Organization, Jurisdiction, Package
 Code: app/models/, packs/compliance/
 Translates:
-- to Billing: Package → Plan line item (product_packages.billing_sku)
+- to Billing (Compliance upstream; Billing translates): Package → Plan line item (product_packages.billing_sku)
 ```
 
 Keep one section per context and one line per translation. A context map that needs prose to explain it is drawing too many boundaries.
