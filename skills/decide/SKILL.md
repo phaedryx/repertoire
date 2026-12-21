@@ -33,24 +33,29 @@ Follow the repo's existing ADR format if the ADR directory (`docs/adr/` unless m
 Date: 2026-11-14
 Status: accepted
 
-## Context
-What forced a choice, in a few sentences. Use glossary terms.
+One paragraph: what forced a choice, what we chose, and why. Use glossary terms.
 
 ## Options
-- **Chosen option** — what it costs.
-- **Rejected option** — why it lost, fairly stated.
-
-## Decision
-One or two sentences.
+- **Chosen option**: what it costs.
+- **Rejected option**: why it lost, fairly stated.
 
 ## Consequences
-What becomes easier, what becomes harder, and what would make us revisit this.
+Only when a downstream effect isn't obvious from the decision, or when you can name what would make us revisit it.
 ```
+
+An ADR can be that short. The paragraph and the options are required: the bar guarantees a real alternative existed, so there is always one to state. Leave out Consequences when it would only restate the decision; a section written only because the template has one is noise.
 
 State the rejected option the way its strongest advocate would; an ADR that strawmans the alternative won't convince the person who reopens the debate.
 
-## Superseding
-
-Never edit an accepted ADR's decision. Write a new one, set the old one's status to `superseded by NNNN`, and link both ways.
-
 Show the full draft and write it only after the user agrees.
+
+## When the code moves on
+
+An accepted ADR is a live claim about the code, not just history, and `drift` checks it. Never edit an accepted ADR's decision; change its status instead:
+
+- **Replaced by a new decision.** Write the new ADR and list the old approach among its options ("we did this and dropped it because…"), so the reason for the change sits next to the change. Set the old one's status to `superseded by NNNN` and link both ways.
+- **Dropped with no replacement** (the feature it governed is gone). Set the status to `retired YYYY-MM-DD: <one line on why>`.
+- **Only renamed.** If an identifier the ADR names was renamed and the decision still holds, update the name in place and say so in the commit. That changes the wording, not the decision.
+- **Fails the bar on a second look.** If an ADR was trivial from the start, propose deleting it. Git keeps it, and the number is not reused. A folder of ADRs that only ever grows buries the ones that matter, just as a glossary does.
+
+Propose each status change or deletion and make it only after the user agrees.

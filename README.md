@@ -12,7 +12,7 @@ A suite for keeping a codebase's language honest. Each skill does one job, and e
 | :--- | :--- | :--- |
 | [`kaleidonym`](skills/kaleidonym) | Names (or renames) one specific thing by reframing it with ideonomy's operators and dimension-prompts, then picks a candidate. | nothing |
 | [`glossary`](skills/glossary) | Curates the project's ubiquitous language: settles contested terms and maps each to the code that carries it. | `GLOSSARY.md` |
-| [`drift`](skills/drift) | Audits code, schema, and copy against the glossary and reports where they've diverged. | nothing |
+| [`drift`](skills/drift) | Audits code, schema, and copy against the glossary, and accepted ADRs against the code, and reports where they've diverged. | nothing |
 | [`rename`](skills/rename) | Carries out an agreed rename across code, schema, routes, and copy in reviewable steps. | code |
 | [`contexts`](skills/contexts) | Finds where a word means different things in different places and draws the boundaries. | `docs/domain/contexts.md` |
 | [`scenarios`](skills/scenarios) | Walks concrete cases through the model to find missing concepts and the rules that must always hold. | `docs/domain/invariants.md` |
@@ -87,6 +87,10 @@ Besides the per-skill format check, `bin/validate` runs `bin/check-suite`. It fa
 CI runs `bin/validate` on every push and pull request. CI has no `claude` CLI, so the plugin manifest check runs only locally.
 
 Before changing a skill's `description`, run the routing eval in [`evals/routing`](evals/routing) against the current `skills/` and against the edited copy. It needs a logged-in `claude` CLI, so it isn't part of CI.
+
+## Credits
+
+Parts of the naming and domain-modeling suite come from Matt Pocock's [`domain-modeling`](https://github.com/mattpocock/skills/tree/main/skills/engineering/domain-modeling) skill (MIT License, Copyright (c) 2026 Matt Pocock): `decide`'s three-part bar for an ADR, the short ADR, listing a replaced decision among the new ADR's options, and bolding cross-references inside `glossary` definitions.
 
 ## License
 
