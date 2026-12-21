@@ -43,3 +43,5 @@ End with a short list, nothing else:
 **Open:** whether a package can span jurisdictions (needs product)
 **Next:** `rename` Bundle → Package once ADR 0008 is accepted
 ```
+
+Every parked item goes on **Open:** with who can answer it. A parked term also gets `glossary`'s offer to file it as an issue, so it outlives the session.
