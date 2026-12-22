@@ -10,6 +10,7 @@
 #   evals/routing/run --skills /tmp/candidate-skills --out result.json
 #   evals/routing/run --distractors     # also load outside skills from distractors/
 require "fileutils"
+require "io/wait"
 require "json"
 require "optparse"
 require "pathname"
@@ -34,29 +35,28 @@ def first_skill(query, plugins, cwd, model, max_turns, timeout: 240)
   reader, writer = IO.pipe
   pid = Process.spawn(env, *cmd, out: writer, err: File::NULL, in: File::NULL, chdir: cwd)
   writer.close
-  start = Time.now
+  deadline = now + timeout
+  buffer = +""
   begin
-    reader.each_line do |line|
-      return ["none", "timeout"] if Time.now - start > timeout
+    # Wait for output only until the deadline, so a session that goes quiet
+    # still times out instead of blocking its worker until it exits.
+    loop do
+      remaining = deadline - now
+      return ["none", "timeout"] if remaining <= 0
+      next unless reader.wait_readable(remaining)
 
-      begin
-        event = JSON.parse(line)
-      rescue JSON::ParserError
-        next
-      end
-      case event["type"]
-      when "assistant"
-        event["message"].fetch("content", []).each do |block|
-          next unless block["type"] == "tool_use" && block["name"] == "Skill"
+      chunk = reader.read_nonblock(65_536, exception: false)
+      next if chunk == :wait_readable
+      break if chunk.nil?
 
-          skill = block["input"].fetch("skill", "")
-          return [label(skill), nil] unless IGNORED.include?(skill)
-        end
-      when "result"
-        failed = event["is_error"] && !%w[error_max_turns success].include?(event["subtype"])
-        return ["none", failed ? event["subtype"] : nil]
+      buffer << chunk
+      while (newline = buffer.index("\n"))
+        outcome = outcome_of(buffer.slice!(0..newline))
+        return outcome if outcome
       end
     end
+    # The last line may have no newline after it.
+    outcome_of(buffer) || ["none", nil]
   ensure
     begin
       Process.kill("KILL", pid) unless Process.waitpid(pid, Process::WNOHANG)
@@ -66,7 +66,30 @@ def first_skill(query, plugins, cwd, model, max_turns, timeout: 240)
     end
     reader.close
   end
-  ["none", nil]
+end
+
+def now
+  Process.clock_gettime(Process::CLOCK_MONOTONIC)
+end
+
+# The [skill_label, error_or_nil] a stream-json line settles, or nil if it settles nothing.
+def outcome_of(line)
+  event = JSON.parse(line)
+  case event["type"]
+  when "assistant"
+    event["message"].fetch("content", []).each do |block|
+      next unless block["type"] == "tool_use" && block["name"] == "Skill"
+
+      skill = block["input"].fetch("skill", "")
+      return [label(skill), nil] unless IGNORED.include?(skill)
+    end
+    nil
+  when "result"
+    failed = event["is_error"] && !%w[error_max_turns success].include?(event["subtype"])
+    ["none", failed ? event["subtype"] : nil]
+  end
+rescue JSON::ParserError
+  nil
 end
 
 # Exact match only. "none" means no skill was called; an outside skill that
