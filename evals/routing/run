@@ -1,4 +1,6 @@
 #!/usr/bin/env ruby
+# frozen_string_literal: true
+
 # Routing eval: for each query, which sibling skill does Claude reach for first?
 #
 # Loads skills/ as a plugin named `repertoire`, runs `claude -p` once per query
@@ -18,7 +20,7 @@ require "tmpdir"
 
 HERE = Pathname(__dir__).realpath
 # A session-start hook can make this fire before anything else; it says nothing about routing.
-IGNORED = ["superpowers:using-superpowers", "using-superpowers"].freeze
+IGNORED = %w[superpowers:using-superpowers using-superpowers].freeze
 
 def label(skill)
   skill.start_with?("repertoire:") ? skill.split(":", 2)[1] : "other:#{skill}"
@@ -106,6 +108,7 @@ def make_plugin(dir, skills, name)
 end
 
 def main
+  $stdout.sync = true
   opts = {
     skills: HERE.parent.parent.join("skills").to_s,
     queries: HERE.join("queries.json").to_s,
@@ -139,7 +142,6 @@ def main
   unless shadows.empty?
     puts "warning: ~/.claude/skills also has #{shadows.join(', ')}; those copies compete " \
          "with the plugin and count as misses. Move them aside for a clean run.\n\n"
-    $stdout.flush
   end
 
   work = Pathname(Dir.mktmpdir("routing-"))
@@ -160,7 +162,7 @@ def main
   git.call("-c", "user.name=eval", "-c", "user.email=eval@example.com",
            "commit", "-qm", "fixture", "--no-verify")
 
-  queries = JSON.parse(File.read(opts[:queries]))
+  queries = JSON.parse(Pathname(opts[:queries]).read)
   unless opts[:only].empty?
     wanted = opts[:only].split(",")
     queries = queries.select { |q| wanted.include?(q["id"]) }
@@ -176,7 +178,6 @@ def main
     end
     output.synchronize do
       puts format("%-34s %s%s", q["id"], got, error ? "  ERROR #{error}" : "")
-      $stdout.flush
     end
     [q["id"], got]
   end
@@ -218,13 +219,13 @@ def main
            elsif row["hits"].positive? then "part"
            else "MISS"
            end
-    got = "{" + row["got"].map { |k, v| "'#{k}': #{v}" }.join(", ") + "}"
+    got = "{#{row['got'].map { |k, v| "'#{k}': #{v}" }.join(', ')}}"
     puts format("%s %-34s expect %-20s got %s", mark, row["id"], row["expect"].join(","), got)
   end
   if opts[:out]
-    File.write(opts[:out], JSON.pretty_generate("right" => right, "total" => total, "rows" => rows))
+    Pathname(opts[:out]).write(JSON.pretty_generate("right" => right, "total" => total, "rows" => rows))
   end
   FileUtils.rm_rf(work)
 end
 
-main
+main if $PROGRAM_NAME == __FILE__

@@ -1,4 +1,6 @@
 #!/usr/bin/env ruby
+# frozen_string_literal: true
+
 # Stop hook for follow-through.
 #
 # When the turn that's ending edited files or ran commands, block the stop once
@@ -77,9 +79,11 @@ def main
   puts JSON.generate("decision" => "block", "reason" => REASON) if (tools_used_this_turn(path) & ACTING_TOOLS).any?
 end
 
-begin
-  main
-rescue StandardError
-  nil
+if $PROGRAM_NAME == __FILE__
+  begin
+    main
+  rescue StandardError
+    nil
+  end
+  exit 0
 end
-exit 0
