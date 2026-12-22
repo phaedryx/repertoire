@@ -9,6 +9,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+      # skills-ref, which provides `agentskills`, is a Python package.
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
