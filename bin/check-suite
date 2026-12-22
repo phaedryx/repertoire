@@ -1,96 +1,106 @@
-#!/usr/bin/env python3
+#!/usr/bin/env ruby
 # Check that the suite's own bookkeeping agrees with itself:
 # every skill in skills/ is listed in the marketplace (array and description)
 # and the README, and the "Owns `path`" claims and glossary's owner table
 # match in both directions, with one owner per path.
-import json
-import re
-import subprocess
-import sys
-from pathlib import Path
+require "json"
+require "open3"
+require "pathname"
 
-root = Path(__file__).resolve().parent.parent
+root = Pathname(__dir__).realpath.parent
 errors = []
 
-on_disk = sorted(p.parent.name for p in root.glob("skills/*/SKILL.md"))
+on_disk = root.glob("skills/*/SKILL.md").map { |p| p.parent.basename.to_s }.sort
 
-marketplace = json.loads((root / ".claude-plugin/marketplace.json").read_text())
-listed = sorted(
-    Path(s).name for plugin in marketplace["plugins"] for s in plugin.get("skills", [])
-)
-for name in sorted(set(on_disk) - set(listed)):
-    errors.append(f"skills/{name} is not listed in .claude-plugin/marketplace.json")
-for name in sorted(set(listed) - set(on_disk)):
-    errors.append(f"marketplace.json lists {name}, but skills/{name}/SKILL.md doesn't exist")
+marketplace = JSON.parse(root.join(".claude-plugin/marketplace.json").read)
+listed = marketplace["plugins"].flat_map { |plugin| plugin.fetch("skills", []) }
+                               .map { |s| File.basename(s) }.sort
+(on_disk - listed).uniq.sort.each do |name|
+  errors << "skills/#{name} is not listed in .claude-plugin/marketplace.json"
+end
+(listed - on_disk).uniq.sort.each do |name|
+  errors << "marketplace.json lists #{name}, but skills/#{name}/SKILL.md doesn't exist"
+end
 
-readme = (root / "README.md").read_text()
-in_readme = set(re.findall(r"\]\(skills/([\w-]+)\)", readme))
-for name in sorted(set(on_disk) - in_readme):
-    errors.append(f"skills/{name} has no row in the README table")
-for name in sorted(in_readme - set(on_disk)):
-    errors.append(f"README links skills/{name}, which doesn't exist")
+readme = root.join("README.md").read
+in_readme = readme.scan(/\]\(skills\/([\w-]+)\)/).flatten.uniq
+(on_disk - in_readme).sort.each do |name|
+  errors << "skills/#{name} has no row in the README table"
+end
+(in_readme - on_disk).sort.each do |name|
+  errors << "README links skills/#{name}, which doesn't exist"
+end
 
-glossary = (root / "skills/glossary/SKILL.md").read_text()
+glossary = root.join("skills/glossary/SKILL.md").read
 table = {}
-for path, owner in re.findall(r"^\| `([^`]+)` \| `([\w-]+)` \|$", glossary, re.M):
-    if path in table:
-        errors.append(f"glossary's owner table lists {path} twice")
-    table[path] = owner
-    if owner not in on_disk:
-        errors.append(f"glossary's owner table gives {path} to {owner}, which isn't a skill")
+glossary.scan(/^\| `([^`]+)` \| `([\w-]+)` \|$/) do |path, owner|
+  errors << "glossary's owner table lists #{path} twice" if table.key?(path)
+  table[path] = owner
+  errors << "glossary's owner table gives #{path} to #{owner}, which isn't a skill" unless on_disk.include?(owner)
+end
 
 # An Owns line names one or more paths up front: "Owns `a`." or "Owns `a` and `b`."
 # Anything after the leading list, like "(or the path `x` sets)", isn't a claim.
-claimed = {}
-for name in on_disk:
-    text = (root / f"skills/{name}/SKILL.md").read_text()
-    for lead in re.findall(r"^Owns ((?:`[^`]+`(?:,? and |, )?)+)", text, re.M):
-        for path in re.findall(r"`([^`]+)`", lead):
-            claimed.setdefault(path, []).append(name)
-            if table.get(path) != name:
-                errors.append(
-                    f"skills/{name} says it owns {path}, but glossary's table gives it to {table.get(path)}"
-                )
+claimed = Hash.new { |h, k| h[k] = [] }
+on_disk.each do |name|
+  text = root.join("skills/#{name}/SKILL.md").read
+  text.scan(/^Owns ((?:`[^`]+`(?:,? and |, )?)+)/) do |(lead)|
+    lead.scan(/`([^`]+)`/).flatten.each do |path|
+      claimed[path] << name
+      next if table[path] == name
 
-for path, owner in table.items():
-    claimants = claimed.get(path, [])
-    if not claimants:
-        errors.append(f"glossary's table gives {path} to {owner}, but no skill has an Owns line for it")
-    elif len(claimants) > 1:
-        errors.append(f"{path} is claimed by more than one skill: {', '.join(claimants)}")
+      errors << "skills/#{name} says it owns #{path}, but glossary's table gives it to #{table[path] || 'nobody'}"
+    end
+  end
+end
+
+table.each do |path, owner|
+  claimants = claimed.fetch(path, [])
+  if claimants.empty?
+    errors << "glossary's table gives #{path} to #{owner}, but no skill has an Owns line for it"
+  elsif claimants.size > 1
+    errors << "#{path} is claimed by more than one skill: #{claimants.join(', ')}"
+  end
+end
 
 # Skills that must only run when the user asks. The routing eval can't catch
 # the flag going missing (the model rarely picks a style skill unprompted), so
 # check the frontmatter directly.
-user_only = {"you-are-here"}
-for name in sorted(user_only):
-    path = root / f"skills/{name}/SKILL.md"
-    if not path.exists():
-        errors.append(f"check-suite expects skills/{name} to exist and be user-only")
-        continue
-    frontmatter = path.read_text().split("\n---", 1)[0]
-    if not re.search(r"^disable-model-invocation: *true *$", frontmatter, re.M):
-        errors.append(f"skills/{name} must set `disable-model-invocation: true`; it runs only when the user asks")
+user_only = ["you-are-here"]
+user_only.sort.each do |name|
+  path = root.join("skills/#{name}/SKILL.md")
+  unless path.exist?
+    errors << "check-suite expects skills/#{name} to exist and be user-only"
+    next
+  end
+  frontmatter = path.read.split("\n---", 2).first
+  unless frontmatter =~ /^disable-model-invocation: *true *$/
+    errors << "skills/#{name} must set `disable-model-invocation: true`; it runs only when the user asks"
+  end
+end
 
 # follow-through's SessionStart hook prints the cards table from between its
 # markers, and exits quietly when it finds nothing. So a moved marker or a
 # reworded header turns the hook into a silent no-op; catch that here.
-cards_script = root / "skills/follow-through/scripts/cards.sh"
-if cards_script.exists():
-    out = subprocess.run(["sh", str(cards_script)], capture_output=True, text=True).stdout
-    header = "| When you catch yourself thinking | Do this instead |"
-    rows = [l for l in out.splitlines() if l.startswith("| ") and not l.startswith("| ---")]
-    if header not in out or len(rows) < 2:
-        errors.append("follow-through's cards.sh doesn't print the cards table; check the cards:begin/end markers and the header row")
+cards_script = root.join("skills/follow-through/scripts/cards.sh")
+if cards_script.exist?
+  out, _status = Open3.capture2("sh", cards_script.to_s)
+  header = "| When you catch yourself thinking | Do this instead |"
+  rows = out.lines(chomp: true).select { |l| l.start_with?("| ") && !l.start_with?("| ---") }
+  if !out.include?(header) || rows.size < 2
+    errors << "follow-through's cards.sh doesn't print the cards table; check the cards:begin/end markers and the header row"
+  end
+end
 
-for plugin in marketplace["plugins"]:
-    blurb = plugin.get("description", "")
-    for name in on_disk:
-        if not re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", blurb):
-            errors.append(f"marketplace.json's description for {plugin['name']} doesn't mention {name}")
+marketplace["plugins"].each do |plugin|
+  blurb = plugin.fetch("description", "")
+  on_disk.each do |name|
+    next if blurb =~ /(?<![\w-])#{Regexp.escape(name)}(?![\w-])/
 
-for e in errors:
-    print(f"check-suite: {e}", file=sys.stderr)
-if not errors:
-    print(f"check-suite: {len(on_disk)} skills, marketplace, README, and ownership agree")
-sys.exit(1 if errors else 0)
+    errors << "marketplace.json's description for #{plugin['name']} doesn't mention #{name}"
+  end
+end
+
+errors.each { |e| warn "check-suite: #{e}" }
+puts "check-suite: #{on_disk.size} skills, marketplace, README, and ownership agree" if errors.empty?
+exit(errors.empty? ? 0 : 1)

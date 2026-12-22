@@ -70,7 +70,7 @@ When the user corrects a belief you acted on (not a typo, but a plausible assump
 A skill loaded at the start of a session fades by the hundredth tool call. In Claude Code, two hooks put the cards back where the decisions happen. They aren't installed with the plugin, so adding them is an explicit opt-in:
 
 - `scripts/cards.sh` (SessionStart) puts the cards table in context at the start of every session.
-- `scripts/stop-check.py` (Stop) asks once for the report above, only on turns that edited files, ran commands, or delegated to a subagent. It never asks twice in a row, so it can't loop.
+- `scripts/stop-check.rb` (Stop) asks once for the report above, only on turns that edited files, ran commands, or delegated to a subagent. It never asks twice in a row, so it can't loop.
 
 Add them to a project's `.claude/settings.json` to cue one repo, or to `~/.claude/settings.json` to cue every session. Replace `SKILL_DIR` with the absolute path to this skill's directory. Use a stable copy (a clone or `~/.claude/skills/follow-through`), not the plugin cache: the cache path contains the plugin version and changes on every update.
 
@@ -81,7 +81,7 @@ Add them to a project's `.claude/settings.json` to cue one repo, or to `~/.claud
       { "hooks": [{ "type": "command", "command": "sh SKILL_DIR/scripts/cards.sh" }] }
     ],
     "Stop": [
-      { "hooks": [{ "type": "command", "command": "python3 -I SKILL_DIR/scripts/stop-check.py" }] }
+      { "hooks": [{ "type": "command", "command": "ruby --disable=gems,rubyopt SKILL_DIR/scripts/stop-check.rb" }] }
     ]
   }
 }
@@ -89,7 +89,7 @@ Add them to a project's `.claude/settings.json` to cue one repo, or to `~/.claud
 
 Both scripts exit quietly on any error, so a broken hook never blocks a session.
 
-`stop-check.py` reads Claude Code's transcript format and matches Claude Code's tool names. Other harnesses use different hook protocols and tool names, so it does nothing there.
+`stop-check.rb` reads Claude Code's transcript format and matches Claude Code's tool names. Other harnesses use different hook protocols and tool names, so it does nothing there.
 
 ### Without Claude Code hooks
 
