@@ -90,7 +90,7 @@ Before changing a skill's `description`, run the routing eval in [`evals/routing
 
 ## Credits
 
-Several ideas in the naming and domain-modeling suite come from Matt Pocock's [`domain-modeling`](https://github.com/mattpocock/skills/tree/main/skills/engineering/domain-modeling) skill (MIT License, Copyright (c) 2026 Matt Pocock): `decide`'s three-part bar for an ADR and its "Hard to reverse" label, the short ADR, listing a replaced decision among the new ADR's options, bolding related terms inside `glossary` definitions, and the `_Avoid:_` field.
+Some of the ideas in domain-modeling were inspired by Matt Pocock's [`domain-modeling`](https://github.com/mattpocock/skills/tree/main/skills/engineering/domain-modeling) skill
 
 ## License
 
