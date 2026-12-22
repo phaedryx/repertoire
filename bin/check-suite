@@ -9,105 +9,122 @@ require "json"
 require "open3"
 require "pathname"
 
-ROOT = Pathname(__dir__).realpath.parent
+module CheckSuite
+  module_function
 
-def main
-  errors = []
-
-  on_disk = ROOT.glob("skills/*/SKILL.md").map { |p| p.parent.basename.to_s }.sort
-
-  marketplace = JSON.parse(ROOT.join(".claude-plugin/marketplace.json").read)
-  listed = marketplace["plugins"].flat_map { |plugin| plugin.fetch("skills", []) }
-                                 .map { |s| File.basename(s) }.sort
-  (on_disk - listed).uniq.sort.each do |name|
-    errors << "skills/#{name} is not listed in .claude-plugin/marketplace.json"
-  end
-  (listed - on_disk).uniq.sort.each do |name|
-    errors << "marketplace.json lists #{name}, but skills/#{name}/SKILL.md doesn't exist"
-  end
-
-  readme = ROOT.join("README.md").read
-  in_readme = readme.scan(/\]\(skills\/([\w-]+)\)/).flatten.uniq
-  (on_disk - in_readme).sort.each do |name|
-    errors << "skills/#{name} has no row in the README table"
-  end
-  (in_readme - on_disk).sort.each do |name|
-    errors << "README links skills/#{name}, which doesn't exist"
-  end
-
-  glossary = ROOT.join("skills/glossary/SKILL.md").read
-  table = {}
-  glossary.scan(/^\| `([^`]+)` \| `([\w-]+)` \|$/) do |path, owner|
-    errors << "glossary's owner table lists #{path} twice" if table.key?(path)
-    table[path] = owner
-    errors << "glossary's owner table gives #{path} to #{owner}, which isn't a skill" unless on_disk.include?(owner)
-  end
-
-  # An Owns line names one or more paths up front: "Owns `a`." or "Owns `a` and `b`."
-  # Anything after the leading list, like "(or the path `x` sets)", isn't a claim.
-  claimed = Hash.new { |h, k| h[k] = [] }
-  on_disk.each do |name|
-    text = ROOT.join("skills/#{name}/SKILL.md").read
-    text.scan(/^Owns ((?:`[^`]+`(?:,? and |, )?)+)/) do |(lead)|
-      lead.scan(/`([^`]+)`/).flatten.each do |path|
-        claimed[path] << name
-        next if table[path] == name
-
-        errors << "skills/#{name} says it owns #{path}, but glossary's table gives it to #{table[path] || 'nobody'}"
-      end
-    end
-  end
-
-  table.each do |path, owner|
-    claimants = claimed.fetch(path, [])
-    if claimants.empty?
-      errors << "glossary's table gives #{path} to #{owner}, but no skill has an Owns line for it"
-    elsif claimants.size > 1
-      errors << "#{path} is claimed by more than one skill: #{claimants.join(', ')}"
-    end
-  end
+  ROOT = Pathname(__dir__).realpath.parent
 
   # Skills that must only run when the user asks. The routing eval can't catch
   # the flag going missing (the model rarely picks a style skill unprompted), so
   # check the frontmatter directly.
-  user_only = %w[you-are-here]
-  user_only.sort.each do |name|
-    path = ROOT.join("skills/#{name}/SKILL.md")
-    unless path.exist?
-      errors << "check-suite expects skills/#{name} to exist and be user-only"
-      next
+  USER_ONLY = %w[you-are-here].freeze
+
+  CARDS_HEADER = "| When you catch yourself thinking | Do this instead |"
+
+  def run
+    skills = ROOT.glob("skills/*/SKILL.md").map { |p| p.parent.basename.to_s }.sort
+    marketplace = JSON.parse(ROOT.join(".claude-plugin/marketplace.json").read)
+    rows = owner_rows
+
+    errors = listing_errors(skills, marketplace) +
+             readme_errors(skills) +
+             owner_table_errors(skills, rows) +
+             ownership_errors(rows.to_h, claims(skills)) +
+             user_only_errors +
+             cards_errors +
+             description_errors(skills, marketplace)
+
+    errors.each { |e| warn "check-suite: #{e}" }
+    puts "check-suite: #{skills.size} skills, marketplace, README, and ownership agree" if errors.empty?
+    exit(errors.empty? ? 0 : 1)
+  end
+
+  def listing_errors(skills, marketplace)
+    listed = marketplace["plugins"].flat_map { |plugin| plugin.fetch("skills", []) }.map { |s| File.basename(s) }
+    (skills - listed).sort.map { |name| "skills/#{name} is not listed in .claude-plugin/marketplace.json" } +
+      (listed - skills).uniq.sort.map { |name| "marketplace.json lists #{name}, but skills/#{name}/SKILL.md doesn't exist" }
+  end
+
+  def readme_errors(skills)
+    linked = ROOT.join("README.md").read.scan(%r{\]\(skills/([\w-]+)\)}).flatten.uniq
+    (skills - linked).sort.map { |name| "skills/#{name} has no row in the README table" } +
+      (linked - skills).sort.map { |name| "README links skills/#{name}, which doesn't exist" }
+  end
+
+  # The [path, owner] rows of glossary's owner table.
+  def owner_rows
+    skill_text("glossary").scan(/^\| `([^`]+)` \| `([\w-]+)` \|$/)
+  end
+
+  def owner_table_errors(skills, rows)
+    twice = rows.map(&:first).tally.select { |_, count| count > 1 }.keys
+    twice.map { |path| "glossary's owner table lists #{path} twice" } +
+      rows.reject { |_, owner| skills.include?(owner) }
+          .map { |path, owner| "glossary's owner table gives #{path} to #{owner}, which isn't a skill" }
+  end
+
+  # Every [path, skill] an Owns line claims. An Owns line names one or more paths
+  # up front: "Owns `a`." or "Owns `a` and `b`." Anything after the leading list,
+  # like "(or the path `x` sets)", isn't a claim.
+  def claims(skills)
+    skills.flat_map do |name|
+      skill_text(name).scan(/^Owns ((?:`[^`]+`(?:,? and |, )?)+)/).flatten
+                      .flat_map { |lead| lead.scan(/`([^`]+)`/).flatten }
+                      .map { |path| [path, name] }
     end
-    frontmatter = path.read.split("\n---", 2).first
-    unless frontmatter =~ /^disable-model-invocation: *true *$/
-      errors << "skills/#{name} must set `disable-model-invocation: true`; it runs only when the user asks"
+  end
+
+  def ownership_errors(table, claims)
+    claimants = claims.group_by(&:first).transform_values { |pairs| pairs.map(&:last) }
+    mismatched = claims.reject { |path, name| table[path] == name }.map do |path, name|
+      "skills/#{name} says it owns #{path}, but glossary's table gives it to #{table[path] || 'nobody'}"
+    end
+    unclaimed_or_shared = table.filter_map do |path, owner|
+      names = claimants.fetch(path, [])
+      if names.empty?
+        "glossary's table gives #{path} to #{owner}, but no skill has an Owns line for it"
+      elsif names.size > 1
+        "#{path} is claimed by more than one skill: #{names.join(', ')}"
+      end
+    end
+    mismatched + unclaimed_or_shared
+  end
+
+  def user_only_errors
+    USER_ONLY.sort.filter_map do |name|
+      path = ROOT.join("skills/#{name}/SKILL.md")
+      next "check-suite expects skills/#{name} to exist and be user-only" unless path.exist?
+
+      frontmatter = path.read.split("\n---", 2).first
+      next if frontmatter.match?(/^disable-model-invocation: *true *$/)
+
+      "skills/#{name} must set `disable-model-invocation: true`; it runs only when the user asks"
     end
   end
 
   # follow-through's SessionStart hook prints the cards table from between its
   # markers, and exits quietly when it finds nothing. So a moved marker or a
   # reworded header turns the hook into a silent no-op; catch that here.
-  cards_script = ROOT.join("skills/follow-through/scripts/cards.sh")
-  if cards_script.exist?
-    out, _status = Open3.capture2("sh", cards_script.to_s)
-    header = "| When you catch yourself thinking | Do this instead |"
+  def cards_errors
+    script = ROOT.join("skills/follow-through/scripts/cards.sh")
+    return [] unless script.exist?
+
+    out, _status = Open3.capture2("sh", script.to_s)
     rows = out.lines(chomp: true).select { |l| l.start_with?("| ") && !l.start_with?("| ---") }
-    if !out.include?(header) || rows.size < 2
-      errors << "follow-through's cards.sh doesn't print the cards table; check the cards:begin/end markers and the header row"
-    end
+    return [] if out.include?(CARDS_HEADER) && rows.size >= 2
+
+    ["follow-through's cards.sh doesn't print the cards table; check the cards:begin/end markers and the header row"]
   end
 
-  marketplace["plugins"].each do |plugin|
-    blurb = plugin.fetch("description", "")
-    on_disk.each do |name|
-      next if blurb =~ /(?<![\w-])#{Regexp.escape(name)}(?![\w-])/
-
-      errors << "marketplace.json's description for #{plugin['name']} doesn't mention #{name}"
-    end
+  def description_errors(skills, marketplace)
+    marketplace["plugins"].product(skills)
+                          .reject { |plugin, name| plugin.fetch("description", "").match?(/(?<![\w-])#{Regexp.escape(name)}(?![\w-])/) }
+                          .map { |plugin, name| "marketplace.json's description for #{plugin['name']} doesn't mention #{name}" }
   end
 
-  errors.each { |e| warn "check-suite: #{e}" }
-  puts "check-suite: #{on_disk.size} skills, marketplace, README, and ownership agree" if errors.empty?
-  exit(errors.empty? ? 0 : 1)
+  def skill_text(name)
+    ROOT.join("skills/#{name}/SKILL.md").read
+  end
 end
 
-main if $PROGRAM_NAME == __FILE__
+CheckSuite.run if $PROGRAM_NAME == __FILE__

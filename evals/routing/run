@@ -18,30 +18,181 @@ require "optparse"
 require "pathname"
 require "tmpdir"
 
-HERE = Pathname(__dir__).realpath
-# A session-start hook can make this fire before anything else; it says nothing about routing.
-IGNORED = %w[superpowers:using-superpowers using-superpowers].freeze
+module RoutingEval
+  module_function
 
-def label(skill)
-  skill.start_with?("repertoire:") ? skill.split(":", 2)[1] : "other:#{skill}"
-end
+  HERE = Pathname(__dir__).realpath
 
-# Returns [skill_label, error_or_nil].
-def first_skill(query, plugins, cwd, model, max_turns, timeout: 240)
-  # Write tools are off so concurrent runs can't change the shared fixture.
-  cmd = ["claude", "-p", query, "--model", model]
-  plugins.each { |plugin| cmd += ["--plugin-dir", plugin] }
-  cmd += ["--output-format", "stream-json", "--verbose", "--max-turns", max_turns.to_s,
-          "--disallowedTools", "Edit,Write,NotebookEdit,Bash"]
-  env = { "CLAUDECODE" => nil }
-  reader, writer = IO.pipe
-  pid = Process.spawn(env, *cmd, out: writer, err: File::NULL, in: File::NULL, chdir: cwd)
-  writer.close
-  deadline = now + timeout
-  buffer = +""
-  begin
-    # Wait for output only until the deadline, so a session that goes quiet
-    # still times out instead of blocking its worker until it exits.
+  # A session-start hook can make this fire before anything else; it says nothing about routing.
+  IGNORED = %w[superpowers:using-superpowers using-superpowers].freeze
+
+  # Seconds to wait before each attempt at a query; an attempt that errors is retried.
+  RETRY_WAITS = [0, 10, 20].freeze
+
+  # Workers print as they finish; this keeps their lines from interleaving.
+  OUTPUT = Mutex.new
+
+  def run
+    $stdout.sync = true
+    opts = parse_options
+    warn_about_shadows(opts[:skills])
+
+    work = Pathname(Dir.mktmpdir("routing-"))
+    plugins = [make_plugin(work.join("plugin"), opts[:skills], "repertoire")]
+    plugins << make_plugin(work.join("outside"), opts[:distractors], "outside") if opts[:distractors]
+    repo = make_repo(work.join("repo"))
+
+    queries = load_queries(opts[:queries], opts[:only])
+    results = run_all(queries, opts) { |q| attempt(q, plugins, repo, opts) }
+    rows = tally(queries, results)
+
+    report(rows)
+    Pathname(opts[:out]).write(JSON.pretty_generate(summary(rows))) if opts[:out]
+    FileUtils.rm_rf(work)
+  end
+
+  def parse_options
+    opts = {
+      skills: HERE.parent.parent.join("skills").to_s,
+      queries: HERE.join("queries.json").to_s,
+      only: "",
+      reps: 3,
+      workers: 5,
+      max_turns: 6,
+      model: "claude-opus-5-5",
+      out: nil,
+      distractors: nil
+    }
+    OptionParser.new do |o|
+      o.banner = "Usage: evals/routing/run [options]\nWhich sibling skill wins each query."
+      o.on("--skills DIR") { |v| opts[:skills] = v }
+      o.on("--queries FILE") { |v| opts[:queries] = v }
+      o.on("--only IDS", "comma-separated query ids") { |v| opts[:only] = v }
+      o.on("--reps N", Integer) { |v| opts[:reps] = v }
+      o.on("--workers N", Integer) { |v| opts[:workers] = v }
+      o.on("--max-turns N", Integer) { |v| opts[:max_turns] = v }
+      o.on("--model MODEL") { |v| opts[:model] = v }
+      o.on("--out FILE", "write per-query results as JSON") { |v| opts[:out] = v }
+      o.on("--distractors [DIR]",
+           "also load the skills in this directory (default: distractors/) as a",
+           "second plugin named `outside`; a pick shows up as other:outside:<name>") do |v|
+        opts[:distractors] = v || HERE.join("distractors").to_s
+      end
+    end.parse!
+    opts
+  end
+
+  def warn_about_shadows(skills_dir)
+    suite = Pathname(skills_dir).glob("*/SKILL.md").map { |p| p.parent.basename.to_s }
+    shadows = suite.select { |n| Pathname(Dir.home).join(".claude/skills", n).exist? }.sort
+    return if shadows.empty?
+
+    puts "warning: ~/.claude/skills also has #{shadows.join(', ')}; those copies compete " \
+         "with the plugin and count as misses. Move them aside for a clean run.\n\n"
+  end
+
+  # Copies a skills directory into dir as a plugin with the given name; returns dir's path.
+  def make_plugin(dir, skills_dir, name)
+    copy_tree(skills_dir, dir.join("skills"))
+    dir.join(".claude-plugin").mkpath
+    dir.join(".claude-plugin/plugin.json").write(JSON.generate("name" => name))
+    dir.to_s
+  end
+
+  # The model explores before it picks a skill; in an empty directory it runs out of turns first.
+  def make_repo(repo)
+    copy_tree(HERE.join("fixture"), repo)
+    git = ->(*args) { system("git", *args, chdir: repo.to_s, exception: true) }
+    git.call("init", "-q")
+    git.call("add", "-A")
+    git.call("-c", "user.name=eval", "-c", "user.email=eval@example.com",
+             "commit", "-qm", "fixture", "--no-verify")
+    repo.to_s
+  end
+
+  # Copies src to dst, following symlinks at every level. FileUtils.cp_r copies
+  # nested links as links, so a skills directory whose entries link to
+  # ../shared/<skill> would arrive in the temporary directory dangling.
+  def copy_tree(src, dst)
+    src = Pathname(src)
+    dst = Pathname(dst)
+    if src.directory?
+      dst.mkpath
+      src.children.each { |child| copy_tree(child, dst.join(child.basename)) }
+    else
+      FileUtils.cp(src, dst, preserve: true)
+    end
+  end
+
+  def load_queries(path, only)
+    queries = JSON.parse(Pathname(path).read)
+    return queries if only.empty?
+
+    wanted = only.split(",")
+    queries.select { |q| wanted.include?(q["id"]) }
+  end
+
+  # Runs the block once per query per rep on a pool of worker threads. Returns
+  # [query_id, result] pairs in job order, whatever order the workers finish in.
+  def run_all(queries, opts)
+    jobs = queries.flat_map { |q| [q] * opts[:reps] }
+    queue = Queue.new
+    jobs.each_with_index { |job, i| queue << [job, i] }
+    queue.close
+
+    results = Array.new(jobs.size)
+    Array.new([opts[:workers], 1].max) do
+      Thread.new do
+        while (item = queue.pop)
+          job, i = item
+          results[i] = [job["id"], yield(job)]
+        end
+      end
+    end.each(&:join)
+    results
+  end
+
+  # Runs one query, retrying on error, prints the line for it, and returns the skill label.
+  def attempt(query, plugins, repo, opts)
+    got = error = nil
+    RETRY_WAITS.each do |wait|
+      sleep(wait)
+      got, error = first_skill(query["query"], plugins, repo, opts[:model], opts[:max_turns])
+      break if error.nil?
+    end
+    line = format("%-34s %s%s", query["id"], got, error ? "  ERROR #{error}" : "")
+    OUTPUT.synchronize { puts line }
+    got
+  end
+
+  # Returns [skill_label, error_or_nil].
+  def first_skill(query, plugins, cwd, model, max_turns, timeout: 240)
+    # Write tools are off so concurrent runs can't change the shared fixture.
+    cmd = ["claude", "-p", query, "--model", model,
+           *plugins.flat_map { |plugin| ["--plugin-dir", plugin] },
+           "--output-format", "stream-json", "--verbose", "--max-turns", max_turns.to_s,
+           "--disallowedTools", "Edit,Write,NotebookEdit,Bash"]
+    reader, writer = IO.pipe
+    pid = Process.spawn({ "CLAUDECODE" => nil }, *cmd, out: writer, err: File::NULL, in: File::NULL, chdir: cwd)
+    writer.close
+    read_outcome(reader, now + timeout)
+  ensure
+    if pid
+      begin
+        Process.kill("KILL", pid) unless Process.waitpid(pid, Process::WNOHANG)
+        Process.wait(pid)
+      rescue Errno::ESRCH, Errno::ECHILD
+        nil
+      end
+    end
+    reader&.close
+  end
+
+  # Reads stream-json lines until one settles the outcome, the stream ends, or
+  # the deadline passes. Waits for output only until the deadline, so a session
+  # that goes quiet still times out instead of blocking its worker until it exits.
+  def read_outcome(reader, deadline)
+    buffer = +""
     loop do
       remaining = deadline - now
       return ["none", "timeout"] if remaining <= 0
@@ -59,173 +210,66 @@ def first_skill(query, plugins, cwd, model, max_turns, timeout: 240)
     end
     # The last line may have no newline after it.
     outcome_of(buffer) || ["none", nil]
-  ensure
-    begin
-      Process.kill("KILL", pid) unless Process.waitpid(pid, Process::WNOHANG)
-      Process.wait(pid)
-    rescue Errno::ESRCH, Errno::ECHILD
-      nil
-    end
-    reader.close
   end
-end
 
-def now
-  Process.clock_gettime(Process::CLOCK_MONOTONIC)
-end
-
-# The [skill_label, error_or_nil] a stream-json line settles, or nil if it settles nothing.
-def outcome_of(line)
-  event = JSON.parse(line)
-  case event["type"]
-  when "assistant"
-    event["message"].fetch("content", []).each do |block|
-      next unless block["type"] == "tool_use" && block["name"] == "Skill"
-
-      skill = block["input"].fetch("skill", "")
-      return [label(skill), nil] unless IGNORED.include?(skill)
+  # The [skill_label, error_or_nil] a stream-json line settles, or nil if it settles nothing.
+  def outcome_of(line)
+    event = JSON.parse(line)
+    case event["type"]
+    when "assistant"
+      skill = event["message"].fetch("content", [])
+                              .select { |block| block["type"] == "tool_use" && block["name"] == "Skill" }
+                              .map { |block| block["input"].fetch("skill", "") }
+                              .find { |name| !IGNORED.include?(name) }
+      [label(skill), nil] if skill
+    when "result"
+      failed = event["is_error"] && !%w[error_max_turns success].include?(event["subtype"])
+      ["none", failed ? event["subtype"] : nil]
     end
+  rescue JSON::ParserError
     nil
-  when "result"
-    failed = event["is_error"] && !%w[error_max_turns success].include?(event["subtype"])
-    ["none", failed ? event["subtype"] : nil]
-  end
-rescue JSON::ParserError
-  nil
-end
-
-# Exact match only. "none" means no skill was called; an outside skill that
-# counts as right has to be listed by name ("other:plan-story").
-def passes?(got, expect)
-  expect.include?(got)
-end
-
-def make_plugin(dir, skills, name)
-  dir.mkpath
-  FileUtils.cp_r(skills, dir.join("skills"))
-  dir.join(".claude-plugin").mkpath
-  dir.join(".claude-plugin/plugin.json").write(JSON.generate("name" => name))
-end
-
-def main
-  $stdout.sync = true
-  opts = {
-    skills: HERE.parent.parent.join("skills").to_s,
-    queries: HERE.join("queries.json").to_s,
-    only: "",
-    reps: 3,
-    workers: 5,
-    max_turns: 6,
-    model: "claude-opus-5-5",
-    out: nil,
-    distractors: nil
-  }
-  OptionParser.new do |o|
-    o.banner = "Usage: evals/routing/run [options]\nWhich sibling skill wins each query."
-    o.on("--skills DIR") { |v| opts[:skills] = v }
-    o.on("--queries FILE") { |v| opts[:queries] = v }
-    o.on("--only IDS", "comma-separated query ids") { |v| opts[:only] = v }
-    o.on("--reps N", Integer) { |v| opts[:reps] = v }
-    o.on("--workers N", Integer) { |v| opts[:workers] = v }
-    o.on("--max-turns N", Integer) { |v| opts[:max_turns] = v }
-    o.on("--model MODEL") { |v| opts[:model] = v }
-    o.on("--out FILE", "write per-query results as JSON") { |v| opts[:out] = v }
-    o.on("--distractors [DIR]",
-         "also load the skills in this directory (default: distractors/) as a",
-         "second plugin named `outside`; a pick shows up as other:outside:<name>") do |v|
-      opts[:distractors] = v || HERE.join("distractors").to_s
-    end
-  end.parse!
-
-  suite = Pathname(opts[:skills]).glob("*/SKILL.md").map { |p| p.parent.basename.to_s }
-  shadows = suite.select { |n| Pathname(Dir.home).join(".claude/skills", n).exist? }.sort
-  unless shadows.empty?
-    puts "warning: ~/.claude/skills also has #{shadows.join(', ')}; those copies compete " \
-         "with the plugin and count as misses. Move them aside for a clean run.\n\n"
   end
 
-  work = Pathname(Dir.mktmpdir("routing-"))
-  plugin = work.join("plugin")
-  make_plugin(plugin, opts[:skills], "repertoire")
-  plugins = [plugin.to_s]
-  if opts[:distractors]
-    outside = work.join("outside")
-    make_plugin(outside, opts[:distractors], "outside")
-    plugins << outside.to_s
-  end
-  # The model explores before it picks a skill; in an empty directory it runs out of turns first.
-  repo = work.join("repo")
-  FileUtils.cp_r(HERE.join("fixture"), repo)
-  git = ->(*args) { system("git", *args, chdir: repo.to_s, exception: true) }
-  git.call("init", "-q")
-  git.call("add", "-A")
-  git.call("-c", "user.name=eval", "-c", "user.email=eval@example.com",
-           "commit", "-qm", "fixture", "--no-verify")
-
-  queries = JSON.parse(Pathname(opts[:queries]).read)
-  unless opts[:only].empty?
-    wanted = opts[:only].split(",")
-    queries = queries.select { |q| wanted.include?(q["id"]) }
+  def label(skill)
+    skill.start_with?("repertoire:") ? skill.split(":", 2)[1] : "other:#{skill}"
   end
 
-  output = Mutex.new
-  attempt = lambda do |q|
-    got = error = nil
-    [0, 10, 20].each do |wait|
-      sleep(wait)
-      got, error = first_skill(q["query"], plugins, repo.to_s, opts[:model], opts[:max_turns])
-      break if error.nil?
-    end
-    output.synchronize do
-      puts format("%-34s %s%s", q["id"], got, error ? "  ERROR #{error}" : "")
-    end
-    [q["id"], got]
-  end
-
-  # Results land by job index, so runs keep the same order as the jobs list.
-  jobs = queries.flat_map { |q| [q] * opts[:reps] }
-  results = Array.new(jobs.size)
-  queue = Queue.new
-  jobs.each_with_index { |job, i| queue << [job, i] }
-  queue.close
-  threads = Array.new([opts[:workers], 1].max) do
-    Thread.new do
-      while (item = queue.pop)
-        job, i = item
-        results[i] = attempt.call(job)
-      end
+  # One row per query: what it expected, what each run picked, and how many runs hit.
+  def tally(queries, results)
+    runs = results.group_by(&:first).transform_values { |pairs| pairs.map(&:last) }
+    queries.map do |q|
+      got = runs.fetch(q["id"], [])
+      { "id" => q["id"], "expect" => q["expect"], "hits" => got.count { |g| passes?(g, q["expect"]) },
+        "runs" => got.size, "got" => got.tally }
     end
   end
-  threads.each(&:join)
 
-  runs = Hash.new { |h, k| h[k] = [] }
-  results.each { |qid, got| runs[qid] << got }
-
-  rows = []
-  right = 0
-  total = 0
-  queries.each do |q|
-    got = runs.fetch(q["id"], [])
-    hits = got.count { |g| passes?(g, q["expect"]) }
-    right += hits
-    total += got.size
-    rows << { "id" => q["id"], "expect" => q["expect"], "hits" => hits, "runs" => got.size,
-              "got" => got.tally }
+  # Exact match only. "none" means no skill was called; an outside skill that
+  # counts as right has to be listed by name ("other:plan-story").
+  def passes?(got, expect)
+    expect.include?(got)
   end
 
-  puts "\n#{right}/#{total} runs routed as expected\n\n"
-  rows.each do |row|
-    mark = if row["hits"] == row["runs"] then "ok  "
-           elsif row["hits"].positive? then "part"
-           else "MISS"
-           end
-    got = "{#{row['got'].map { |k, v| "'#{k}': #{v}" }.join(', ')}}"
-    puts format("%s %-34s expect %-20s got %s", mark, row["id"], row["expect"].join(","), got)
+  def summary(rows)
+    { "right" => rows.sum { |row| row["hits"] }, "total" => rows.sum { |row| row["runs"] }, "rows" => rows }
   end
-  if opts[:out]
-    Pathname(opts[:out]).write(JSON.pretty_generate("right" => right, "total" => total, "rows" => rows))
+
+  def report(rows)
+    totals = summary(rows)
+    puts "\n#{totals['right']}/#{totals['total']} runs routed as expected\n\n"
+    rows.each do |row|
+      mark = if row["hits"] == row["runs"] then "ok  "
+             elsif row["hits"].positive? then "part"
+             else "MISS"
+             end
+      got = "{#{row['got'].map { |k, v| "'#{k}': #{v}" }.join(', ')}}"
+      puts format("%s %-34s expect %-20s got %s", mark, row["id"], row["expect"].join(","), got)
+    end
   end
-  FileUtils.rm_rf(work)
+
+  def now
+    Process.clock_gettime(Process::CLOCK_MONOTONIC)
+  end
 end
 
-main if $PROGRAM_NAME == __FILE__
+RoutingEval.run if $PROGRAM_NAME == __FILE__
