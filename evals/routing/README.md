@@ -33,6 +33,8 @@ After `drift`'s description took on ADRs (2026-12-21, 55 queries): 153 of 165. T
 
 After `decide`'s description took the body's test labels (2026-12-21, its 8 queries, suite copies moved aside): 24 of 24, against 23 of 24 before; the one change was `h-adr-replaced` going from 2/3 to 3/3.
 
+After the renames (2026-12-23, 58 queries, suite copies moved aside; `model-session` → `domain-modeling-pass`, `scenarios` → `invariants`, `decide` → `decisions`, `contexts` → `domain-boundaries`): 168 of 174, against 167 of 174 on `main` just before. Every query that routed to an old name routed 3/3 to its new one, `ddd-context-map` and `ddd-bounded-context` included, so dropping "context" from the name cost nothing while the description keeps "bounded context" and "context map". The misses are the same two as before: `h-whatcall-existing-short` and `h-edgecase-domain`, both 0/3.
+
 It is better at catching a skill that fires when it shouldn't than one that stops firing. The skill names carry most of the routing. Cutting `decide`'s description to one line still routed 17 of 18 of its runs.
 
 A personal copy of a suite skill in `~/.claude/skills` competes with the plugin copy. Move it aside before a run; the runner warns when it finds one.
