@@ -28,7 +28,7 @@ If a sibling isn't installed, do its thinking inline but not its writing: show w
 ## How to run it
 
 1. **Set the scope.** One sentence on what the session covers, agreed with the user. A session about "the domain" never ends.
-2. **Read before asking.** Read `docs/agents/domain.md` if it exists to find where the domain docs live, then the glossary, contexts, and invariants if they exist, and the code for the area. Optionally run `drift` scoped to the area. Ask nothing the files answer.
+2. **Read before asking.** Read `docs/agents/domain.md` if it exists to find where the domain docs live, then the glossary, the boundaries file (an older repo's `docs/domain/contexts.md`, or a `contexts:` key, counts as it), and invariants if they exist, and the code for the area. Optionally run `drift` scoped to the area. Ask nothing the files answer.
 3. **Ask one question at a time.** Each question is concrete and closes one thing. Prefer "if Acme adds Texas mid-year, is that a new package or the same one?" over "how do packages work?"
 4. **Hand off as needs appear.** When an answer exposes a contested term, a missing name, a rule, or a decision, switch to that skill for that one item, then come back.
 5. **Record as you go.** Each sibling proposes its own write and waits for agreement; each write lands as soon as the user agrees, before the next question, so the rest of the session is checked against it.

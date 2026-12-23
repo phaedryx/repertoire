@@ -13,7 +13,7 @@ Owns `docs/domain/invariants.md` (or the path `docs/agents/domain.md` sets). Abs
 
 ## Step 0 — read the model
 
-Read `docs/agents/domain.md` first if it exists; it can move any domain doc, and every path in this skill means the resolved one. Then read the glossary, the contexts file if present, and the code for the concepts the feature touches. List the concepts in play and their relationships in a few lines, so the scenarios test the model as it is, not as remembered.
+Read `docs/agents/domain.md` first if it exists; it can move any domain doc, and every path in this skill means the resolved one. Then read the glossary, the boundaries file if present (an older repo's `docs/domain/contexts.md`, or a `contexts:` key, counts as it), and the code for the concepts the feature touches. List the concepts in play and their relationships in a few lines, so the scenarios test the model as it is, not as remembered.
 
 ## Step 1 — write scenarios
 
@@ -21,7 +21,7 @@ Write three to six scenarios, each a short concrete story:
 
 > Acme has employees in Utah and California. On March 3 they buy the Silver package. On April 10 they hire someone in Texas.
 
-Pick them to stress the model, not to confirm it: one ordinary case, then the edge cases — zero and many, the same thing twice, something changing midway, something being undone, two contexts disagreeing. If the user has a real case, use it first.
+Pick them to stress the model, not to confirm it: one ordinary case, then the edge cases — zero and many, the same thing twice, something changing midway, something being undone, two territories disagreeing. If the user has a real case, use it first.
 
 ## Step 2 — walk them through
 

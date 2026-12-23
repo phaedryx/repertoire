@@ -13,7 +13,7 @@ Owns `GLOSSARY.md` and `docs/agents/domain.md`. It is the only skill in the suit
 
 ## Where the domain docs live
 
-Default paths, overridable in `docs/agents/domain.md`. Read that file first if it exists; every path in this skill, and in its siblings, means the resolved one.
+Default paths, overridable in `docs/agents/domain.md`. Read that file first if it exists; every path in this skill, and in its siblings, means the resolved one. The boundaries file was once `docs/domain/contexts.md` under a `contexts:` key; when a repo still has that and no `boundaries.md` or `boundaries:` key, the old file counts as the boundaries file.
 
 | File | Owner |
 |---|---|
@@ -28,7 +28,7 @@ Default paths, overridable in `docs/agents/domain.md`. Read that file first if i
 ```markdown
 # Domain docs
 glossary: docs/GLOSSARY.md
-contexts: docs/architecture/contexts.md
+boundaries: docs/architecture/boundaries.md
 invariants: docs/architecture/invariants.md
 adr: docs/decisions/
 issues: linear
@@ -44,13 +44,13 @@ _Avoid:_ bundle (marketing's word, means a discount), plan (already the billing 
 ```
 
 - **Definition:** one or two sentences: the kind of thing it is, then what sets it apart from others of that kind. Not how it is built, not the spec, not open questions.
-- **Relationships:** when a definition uses another glossary term, bold it, spelled exactly as that entry's `##` heading reads (`**Billing: Customer**` for a context-prefixed entry; a plural or possessive ending outside the bold is fine), and join the two with a verb that says how they relate: an **Invoice** is sent *for* an **Order**, a **Package** is chosen *per* **Jurisdiction**. "Related to" and "see also" say nothing. Bold only terms that have an entry; a bold with no entry is a broken link, and `drift` reports it.
+- **Relationships:** when a definition uses another glossary term, bold it, spelled exactly as that entry's `##` heading reads (`**Billing: Customer**` for a territory-prefixed entry; a plural or possessive ending outside the bold is fine), and join the two with a verb that says how they relate: an **Invoice** is sent *for* an **Order**, a **Package** is chosen *per* **Jurisdiction**. "Related to" and "see also" say nothing. Bold only terms that have an entry; a bold with no entry is a broken link, and `drift` reports it.
 - **`_Code:_`:** the identifiers that carry the term in code — class, table, enum, route. This is what lets `drift` and `rename` check the glossary against reality. Omit it for a concept with no code yet.
 - **`_Avoid:_`:** synonyms people actually use and shouldn't, each with a reason in a few words. A word nobody uses doesn't belong here.
 
-Entries are sorted alphabetically by term. A term that means different things in different parts of the system gets one entry per meaning, each prefixed with its context (`Billing: Customer`) and sorted under the term, so the meanings sit together. Use only context names that `contexts.md` already has; if the boundary isn't drawn yet, write one unprefixed entry, say it has more than one meaning, and suggest `contexts`.
+Entries are sorted alphabetically by term. A term that means different things in different parts of the system gets one entry per meaning, each prefixed with its territory (`Billing: Customer`) and sorted under the term, so the meanings sit together. Use only territory names that the boundaries file already has; if the boundary isn't drawn yet, write one unprefixed entry, say it has more than one meaning, and suggest `domain-boundaries`.
 
-One file with prefixed entries works for a handful of contexts. When most entries need a prefix, or each context belongs to a different team in a separate package, the file stops reading as one language. The suite has no glossary-per-context layout, so say that plainly instead of splitting the file on your own.
+One file with prefixed entries works for a handful of territories. When most entries need a prefix, or each territory belongs to a different team in a separate package, the file stops reading as one language. The suite has no glossary-per-territory layout, so say that plainly instead of splitting the file on your own.
 
 ## Settling a term
 
@@ -62,7 +62,7 @@ One file with prefixed entries works for a handful of contexts. When most entrie
 
 ## Proposals from siblings
 
-`kaleidonym`, `rename`, `contexts`, and `drift` don't write here; they hand over proposed entries already in the format above, ready to paste. Treat one as a draft, not a decision: check it against this skill's bar (a real synonym on `_Avoid:_`, `_Code:_` identifiers that exist), then show it and write it on agreement like any other entry. Because the proposal is in the file's own format, it survives the session that made it: the user can paste it here later.
+`kaleidonym`, `rename`, `domain-boundaries`, and `drift` don't write here; they hand over proposed entries already in the format above, ready to paste. Treat one as a draft, not a decision: check it against this skill's bar (a real synonym on `_Avoid:_`, `_Code:_` identifiers that exist), then show it and write it on agreement like any other entry. Because the proposal is in the file's own format, it survives the session that made it: the user can paste it here later.
 
 ## What does not go in
 
