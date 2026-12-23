@@ -1,5 +1,5 @@
 ---
-name: scenarios
+name: invariants
 description: >-
   Tests a domain model by walking concrete cases through it — real-looking examples with names, dates, and amounts — to find missing concepts, ambiguous terms, and the rules that must always hold (invariants), recording those rules in docs/domain/invariants.md.
   Use when designing a feature that touches core concepts, when asking whether the model handles an edge case, or when a bug suggests the model is missing something.
@@ -7,7 +7,7 @@ description: >-
   Not for choosing names (use `kaleidonym`) or recording design decisions (use `decide`).
 ---
 
-# Scenarios
+# Invariants
 
 Owns `docs/domain/invariants.md` (or the path `docs/agents/domain.md` sets). Abstract questions get abstract answers; a scenario with a named customer and a date forces the model to commit.
 

@@ -1,5 +1,5 @@
 ---
-name: model-session
+name: domain-modeling-pass
 description: >-
   Runs an interactive domain-modeling session: interviews the user about a feature or area one question at a time, and calls the sibling skills as needs come up — glossary for contested terms, kaleidonym for missing names, scenarios to test the model, contexts for words that change meaning, decide for hard choices, drift to start from the current state.
   Use when starting design on a feature that touches core concepts, onboarding a codebase's domain, or when the user asks to "grill" them about a model.
@@ -7,7 +7,7 @@ description: >-
   It writes no domain docs of its own; for one specific task, call that sibling skill directly.
 ---
 
-# Model session
+# Domain modeling pass
 
 A conductor, not a soloist. It decides which sibling skill the conversation needs next and follows that skill's procedure; it never writes domain docs itself.
 

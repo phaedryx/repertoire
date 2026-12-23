@@ -1,5 +1,5 @@
 ---
-name: contexts
+name: domain-boundaries
 description: >-
   Finds where one word means different things in different parts of a system and draws the boundaries between those parts (bounded contexts), recording them in docs/domain/contexts.md with which terms each context owns and how meanings translate across each boundary.
   Use when the same term causes confusion between teams or modules ("Customer means something else in billing"), when a glossary has entries that only hold in part of the system, or before splitting a module or service.
@@ -7,9 +7,9 @@ description: >-
   Not for settling a single term (use `glossary`) or naming one thing (use `kaleidonym`).
 ---
 
-# Contexts
+# Domain boundaries
 
-Owns `docs/domain/contexts.md` (or the path `docs/agents/domain.md` sets). Earn each boundary: draw one only where a word actually changes meaning, not wherever the code has a folder.
+Owns `docs/domain/boundaries.md` (or the path `docs/agents/domain.md` sets). Earn each boundary: draw one only where a word actually changes meaning, not wherever the code has a folder.
 
 ## Step 0 — find the collision
 
@@ -39,7 +39,7 @@ Use only these three words, so the lines stay greppable. If neither side is upst
 ## The file
 
 ```markdown
-# Contexts
+# Domain boundaries
 
 ## Billing
 Owns: Customer, Invoice, Plan

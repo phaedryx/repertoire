@@ -18,9 +18,9 @@ Default paths, overridable in `docs/agents/domain.md`. Read that file first if i
 | File | Owner |
 |---|---|
 | `GLOSSARY.md` | `glossary` |
-| `docs/domain/contexts.md` | `contexts` |
-| `docs/domain/invariants.md` | `scenarios` |
-| `docs/adr/` | `decide` |
+| `docs/domain/boundaries.md` | `domain-boundaries` |
+| `docs/domain/invariants.md` | `invariants` |
+| `docs/adr/` | `decisions` |
 | `docs/agents/domain.md` | `glossary` |
 
 `docs/agents/domain.md` is optional; a repo that keeps the defaults doesn't need it. This skill writes it only when the user wants a doc somewhere else. One `key: path` line per doc that moves, plus the issue tracker `drift` should search if it isn't `gh`:
