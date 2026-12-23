@@ -26,6 +26,9 @@ module RoutingEval
   # A session-start hook can make this fire before anything else; it says nothing about routing.
   IGNORED = %w[superpowers:using-superpowers using-superpowers].freeze
 
+  # Suite skills that were renamed; keep in step with RETIRED in bin/check-suite.
+  RETIRED_SKILLS = %w[model-session scenarios decide contexts].freeze
+
   # Seconds to wait before each attempt at a query; an attempt that errors is retried.
   RETRY_WAITS = [0, 10, 20].freeze
 
@@ -83,7 +86,8 @@ module RoutingEval
   end
 
   def warn_about_shadows(skills_dir)
-    suite = Pathname(skills_dir).glob("*/SKILL.md").map { |p| p.parent.basename.to_s }
+    # Old names too: a leftover copy installed before a rename still competes.
+    suite = Pathname(skills_dir).glob("*/SKILL.md").map { |p| p.parent.basename.to_s } + RETIRED_SKILLS
     shadows = suite.select { |n| Pathname(Dir.home).join(".claude/skills", n).exist? }.sort
     return if shadows.empty?
 

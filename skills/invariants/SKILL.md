@@ -13,7 +13,7 @@ Owns `docs/domain/invariants.md` (or the path `docs/agents/domain.md` sets). Abs
 
 ## Step 0 — read the model
 
-Read `docs/agents/domain.md` first if it exists; it can move any domain doc, and every path in this skill means the resolved one. Then read the glossary, the boundaries file if present (an older repo's `docs/domain/contexts.md`, or a `contexts:` key, counts as it), and the code for the concepts the feature touches. List the concepts in play and their relationships in a few lines, so the scenarios test the model as it is, not as remembered.
+Read `docs/agents/domain.md` first if it exists; it can move any domain doc, and every path in this skill means the resolved one. Then read the glossary, the boundaries file if present (an older repo's `docs/domain/contexts.md`, or a `contexts:` key, counts as it when there is no `boundaries.md` or `boundaries:` key), and the code for the concepts the feature touches. List the concepts in play and their relationships in a few lines, so the scenarios test the model as it is, not as remembered.
 
 ## Step 1 — write scenarios
 
