@@ -21,6 +21,16 @@ module CheckSuite
 
   CARDS_HEADER = "| When you catch yourself thinking | Do this instead |"
 
+  # Skills that were renamed, old name => new name. A hand-off that still names
+  # an old one sends the agent looking for a skill that doesn't exist. A line
+  # that also names the new skill (a rename note) is allowed.
+  RETIRED = {
+    "model-session" => "domain-modeling-pass",
+    "scenarios" => "invariants",
+    "decide" => "decisions",
+    "contexts" => "domain-boundaries"
+  }.freeze
+
   def run
     skills = ROOT.glob("skills/*/SKILL.md").map { |p| p.parent.basename.to_s }.sort
     marketplace = JSON.parse(ROOT.join(".claude-plugin/marketplace.json").read)
@@ -32,7 +42,8 @@ module CheckSuite
              ownership_errors(rows.to_h, claims(skills)) +
              user_only_errors +
              cards_errors +
-             description_errors(skills, marketplace)
+             description_errors(skills, marketplace) +
+             retired_errors
 
     errors.each { |e| warn "check-suite: #{e}" }
     puts "check-suite: #{skills.size} skills, marketplace, README, and ownership agree" if errors.empty?
@@ -120,6 +131,37 @@ module CheckSuite
     marketplace["plugins"].product(skills)
                           .reject { |plugin, name| plugin.fetch("description", "").match?(/(?<![\w-])#{Regexp.escape(name)}(?![\w-])/) }
                           .map { |plugin, name| "marketplace.json's description for #{plugin['name']} doesn't mention #{name}" }
+  end
+
+  # Prose names a skill in backticks (`decide`) or by its path (skills/decide);
+  # the marketplace names it bare in its description. `contexts:` and
+  # `contexts.md` are the old key and file name, which still work as aliases,
+  # so neither counts.
+  def retired_errors
+    prose = ROOT.glob("skills/*/SKILL.md") + [ROOT.join("README.md")]
+    hits = prose.flat_map do |path|
+      retired_hits(path) { |old| /`#{Regexp.escape(old)}`|skills\/#{Regexp.escape(old)}(?![\w-])/ }
+    end
+    hits += retired_hits(ROOT.join(".claude-plugin/marketplace.json")) { |old| /(?<![\w-])#{Regexp.escape(old)}(?![\w-])/ }
+
+    queries = JSON.parse(ROOT.join("evals/routing/queries.json").read)
+    hits + queries.flat_map do |query|
+      (query["expect"] & RETIRED.keys).map do |old|
+        "evals/routing/queries.json: #{query['id']} expects #{old}; it is now #{RETIRED[old]}"
+      end
+    end
+  end
+
+  def retired_hits(path)
+    rel = path.relative_path_from(ROOT)
+    path.readlines.each_with_index.flat_map do |line, i|
+      RETIRED.filter_map do |old, new|
+        next unless line.match?(yield(old))
+        next if line.match?(yield(new))
+
+        "#{rel}:#{i + 1} still names #{old}; it is now #{new}"
+      end
+    end
   end
 
   def skill_text(name)
