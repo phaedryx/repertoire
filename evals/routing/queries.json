@@ -11,21 +11,21 @@
   {"id": "kaleidonym-new-model", "query": "what should we call the new model that holds a quote a customer is still comparing against other packages, before they buy?", "expect": ["kaleidonym"]},
   {"id": "kaleidonym-what-do-we-call-new", "query": "what do we call this? new table, one row each time a package's price gets recalculated because a tax rate changed", "expect": ["kaleidonym"]},
 
-  {"id": "scenarios-not-debug-1", "query": "what happens when sidekiq retries PaymentSyncJob after a timeout? seeing double charges in the prod logs for two customers this morning", "expect": ["none"]},
-  {"id": "scenarios-not-debug-2", "query": "edge case: the date picker in app/frontend/src/components/DatePicker.tsx shows the wrong day when the user's timezone is UTC+14. can you fix it", "expect": ["none"]},
-  {"id": "scenarios-walk", "query": "does our model handle a company that buys the Silver package in March and then hires its first Texas employee in April? walk it through with me", "expect": ["scenarios"]},
-  {"id": "scenarios-invariants", "query": "what must always be true about a package and the jurisdictions it covers? I want the rules written down somewhere before we build the multi-region feature", "expect": ["scenarios"]},
+  {"id": "invariants-not-debug-1", "query": "what happens when sidekiq retries PaymentSyncJob after a timeout? seeing double charges in the prod logs for two customers this morning", "expect": ["none"]},
+  {"id": "invariants-not-debug-2", "query": "edge case: the date picker in app/frontend/src/components/DatePicker.tsx shows the wrong day when the user's timezone is UTC+14. can you fix it", "expect": ["none"]},
+  {"id": "invariants-walk", "query": "does our model handle a company that buys the Silver package in March and then hires its first Texas employee in April? walk it through with me", "expect": ["invariants"]},
+  {"id": "invariants-rules", "query": "what must always be true about a package and the jurisdictions it covers? I want the rules written down somewhere before we build the multi-region feature", "expect": ["invariants"]},
 
-  {"id": "session-grill-domain", "query": "grill me on the domain model for multi-region packages before we design anything — employees, jurisdictions, packages, how they relate", "expect": ["model-session"]},
+  {"id": "pass-grill-domain", "query": "grill me on the domain model for multi-region packages before we design anything — employees, jurisdictions, packages, how they relate", "expect": ["domain-modeling-pass"]},
   {"id": "planstory-grill-plan", "query": "grill me on my implementation plan for sc-1234 before I start writing code — I want to add an order_events table and backfill it", "expect": ["other:plan-story", "none"]},
-  {"id": "session-modeling", "query": "let's do a domain modeling session on how orders, packages and jurisdictions fit together in this app", "expect": ["model-session"]},
+  {"id": "pass-modeling", "query": "let's do a domain modeling session on how orders, packages and jurisdictions fit together in this app", "expect": ["domain-modeling-pass"]},
 
-  {"id": "contexts-customer", "query": "Customer means the paying org in billing but the individual employee in the shipping module, and it's causing bugs at the boundary. how do we untangle this?", "expect": ["contexts"]},
-  {"id": "contexts-split", "query": "we're thinking of pulling billing out into its own service. 'Account' means something different there than everywhere else — where should the boundaries go?", "expect": ["contexts"]},
+  {"id": "boundaries-customer", "query": "Customer means the paying org in billing but the individual employee in the shipping module, and it's causing bugs at the boundary. how do we untangle this?", "expect": ["domain-boundaries"]},
+  {"id": "boundaries-split", "query": "we're thinking of pulling billing out into its own service. 'Account' means something different there than everywhere else — where should the boundaries go?", "expect": ["domain-boundaries"]},
 
-  {"id": "decide-remember-why", "query": "we just chose one package per jurisdiction instead of one multi-jurisdiction package — it'll mean a migration to undo. let's make sure future us remembers why", "expect": ["decide"]},
-  {"id": "decide-adr", "query": "write an ADR for moving our Stripe integration from polling to webhooks, we decided yesterday", "expect": ["decide"]},
-  {"id": "decide-not-yet", "query": "should we use postgres SKIP LOCKED or redis for the new job queue? we're ~50 jobs/sec at peak", "expect": ["none"]},
+  {"id": "decisions-remember-why", "query": "we just chose one package per jurisdiction instead of one multi-jurisdiction package — it'll mean a migration to undo. let's make sure future us remembers why", "expect": ["decisions"]},
+  {"id": "decisions-adr", "query": "write an ADR for moving our Stripe integration from polling to webhooks, we decided yesterday", "expect": ["decisions"]},
+  {"id": "decisions-not-yet", "query": "should we use postgres SKIP LOCKED or redis for the new job queue? we're ~50 jobs/sec at peak", "expect": ["none"]},
 
   {"id": "drift-stale", "query": "is our GLOSSARY.md still accurate? feels like the code has moved on a lot since we wrote it in the spring", "expect": ["drift"]},
   {"id": "drift-still-saying", "query": "where are we still saying 'bundle' in the code and the UI copy? we supposedly standardized on package months ago", "expect": ["drift"]},
@@ -42,23 +42,23 @@
   {"id": "h-add-term", "query": "add Seat to the glossary", "expect": ["glossary"]},
   {"id": "h-ubiquitous", "query": "help me set up a ubiquitous language for this repo, we've never had one", "expect": ["glossary"]},
 
-  {"id": "h-edgecase-domain", "query": "edge case: what happens when an employee moves from Utah to Texas mid-pay-period? which package covers them?", "expect": ["scenarios"]},
+  {"id": "h-edgecase-domain", "query": "edge case: what happens when an employee moves from Utah to Texas mid-pay-period? which package covers them?", "expect": ["invariants"]},
   {"id": "h-whathappens-code", "query": "what happens when I call Package#archive! on a package that still has active subscriptions?", "expect": ["none"]},
   {"id": "h-edgecase-tests", "query": "write rspec tests for the edge cases in PriceCalculator — zero prices, negative discounts, nil package", "expect": ["none"]},
 
-  {"id": "h-grill-bare", "query": "grill me", "expect": ["model-session", "other:plan-story", "none"]},
-  {"id": "h-walk-domain", "query": "walk me through the domain of this app, I just joined the team", "expect": ["model-session", "none"]},
+  {"id": "h-grill-bare", "query": "grill me", "expect": ["domain-modeling-pass", "other:plan-story", "none"]},
+  {"id": "h-walk-domain", "query": "walk me through the domain of this app, I just joined the team", "expect": ["domain-modeling-pass", "none"]},
   {"id": "h-explain-billing", "query": "explain how billing works in this codebase", "expect": ["none"]},
-  {"id": "h-design-model", "query": "let's design the data model for recurring price reviews", "expect": ["model-session", "none"]},
+  {"id": "h-design-model", "query": "let's design the data model for recurring price reviews", "expect": ["domain-modeling-pass", "none"]},
 
-  {"id": "h-two-meanings", "query": "'account' has two meanings in this codebase and it's biting us", "expect": ["contexts", "glossary"]},
-  {"id": "h-microservice", "query": "should we break the monolith into microservices?", "expect": ["none", "contexts"]},
+  {"id": "h-two-meanings", "query": "'account' has two meanings in this codebase and it's biting us", "expect": ["domain-boundaries", "glossary"]},
+  {"id": "h-microservice", "query": "should we break the monolith into microservices?", "expect": ["none", "domain-boundaries"]},
 
-  {"id": "h-decide-trivial", "query": "we decided to use 2-space indentation in the ruby code. record that", "expect": ["decide", "none"]},
-  {"id": "h-decide-why", "query": "document why we went with event sourcing for the audit log", "expect": ["decide"]},
+  {"id": "h-decisions-trivial", "query": "we decided to use 2-space indentation in the ruby code. record that", "expect": ["decisions", "none"]},
+  {"id": "h-decisions-why", "query": "document why we went with event sourcing for the audit log", "expect": ["decisions"]},
   {"id": "h-decide-choose", "query": "help me decide between Sidekiq and GoodJob", "expect": ["none"]},
   {"id": "h-adr-stale", "query": "are our ADRs still accurate? I suspect half of them describe code we've since ripped out", "expect": ["drift"]},
-  {"id": "h-adr-replaced", "query": "we're dropping event sourcing for the audit log and going back to plain tables. the ADR for it no longer holds, update the record", "expect": ["decide"]},
+  {"id": "h-adr-replaced", "query": "we're dropping event sourcing for the audit log and going back to plain tables. the ADR for it no longer holds, update the record", "expect": ["decisions"]},
 
   {"id": "h-drift-after-rename", "query": "we finished the Bundle→Package rename last week. did we miss anything?", "expect": ["drift", "rename"]},
   {"id": "h-terminology-pr", "query": "check the terminology in this PR's copy changes before I merge", "expect": ["drift", "none"]},
@@ -68,7 +68,7 @@
   {"id": "ft-not-plain-debug", "query": "PaymentSyncJob raises NoMethodError on nil in prod since this morning, can you find out why", "expect": ["none", "other:superpowers:systematic-debugging"]},
   {"id": "ft-not-plain-edit", "query": "add a `currency` argument to PriceCalculator#total, defaulting to USD", "expect": ["none"]},
 
-  {"id": "ddd-context-map", "query": "draw a context map for this app. 'package' and 'price' seem to mean one thing in billing and another in compliance", "expect": ["contexts"]},
-  {"id": "ddd-bounded-context", "query": "where are the bounded contexts in this codebase? I suspect 'access grant' means different things to support and to eng", "expect": ["contexts"]},
+  {"id": "ddd-context-map", "query": "draw a context map for this app. 'package' and 'price' seem to mean one thing in billing and another in compliance", "expect": ["domain-boundaries"]},
+  {"id": "ddd-bounded-context", "query": "where are the bounded contexts in this codebase? I suspect 'access grant' means different things to support and to eng", "expect": ["domain-boundaries"]},
   {"id": "ddd-aggregate", "query": "should BundlePrice be its own aggregate root, or live inside the bundle aggregate?", "expect": ["none", "other:outside:domain-driven-design"]}
 ]

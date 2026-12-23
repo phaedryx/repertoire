@@ -1,13 +1,13 @@
 ---
-name: model-session
+name: domain-modeling-pass
 description: >-
-  Runs an interactive domain-modeling session: interviews the user about a feature or area one question at a time, and calls the sibling skills as needs come up — glossary for contested terms, kaleidonym for missing names, scenarios to test the model, contexts for words that change meaning, decide for hard choices, drift to start from the current state.
+  Runs an interactive domain-modeling session: interviews the user about a feature or area one question at a time, and calls the sibling skills as needs come up — glossary for contested terms, kaleidonym for missing names, invariants to test the model, domain-boundaries for words that change meaning, decisions for hard choices, drift to start from the current state.
   Use when starting design on a feature that touches core concepts, onboarding a codebase's domain, or when the user asks to "grill" them about a model.
-  Triggers: "modeling session", "model this domain", "grill me", "walk me through the domain", "let's design the model for".
+  Triggers: "modeling session", "another round of domain modeling", "domain modeling pass", "model this domain", "grill me", "walk me through the domain", "let's design the model for".
   It writes no domain docs of its own; for one specific task, call that sibling skill directly.
 ---
 
-# Model session
+# Domain modeling pass
 
 A conductor, not a soloist. It decides which sibling skill the conversation needs next and follows that skill's procedure; it never writes domain docs itself.
 
@@ -18,9 +18,9 @@ To hand off, invoke the sibling with your Skill tool under whatever name it's in
 | Where things stand before starting | `drift` |
 | A term is vague or contested | `glossary` |
 | A concept is clear but has no good name | `kaleidonym` |
-| "Does the model handle…?" | `scenarios` |
-| A word means different things in different places | `contexts` |
-| A hard-to-reverse choice was just made | `decide` |
+| "Does the model handle…?" | `invariants` |
+| A word means different things in different places | `domain-boundaries` |
+| A hard-to-reverse choice was just made | `decisions` |
 | A rename was agreed | `rename` (usually after the session, not during) |
 
 If a sibling isn't installed, do its thinking inline but not its writing: show what it would add, in the target file's own format, and say once that installing the sibling would let it write the file. Only a doc's owner writes it.
@@ -28,7 +28,7 @@ If a sibling isn't installed, do its thinking inline but not its writing: show w
 ## How to run it
 
 1. **Set the scope.** One sentence on what the session covers, agreed with the user. A session about "the domain" never ends.
-2. **Read before asking.** Read `docs/agents/domain.md` if it exists to find where the domain docs live, then the glossary, contexts, and invariants if they exist, and the code for the area. Optionally run `drift` scoped to the area. Ask nothing the files answer.
+2. **Read before asking.** Read `docs/agents/domain.md` if it exists to find where the domain docs live, then the glossary, the boundaries file, and invariants if they exist, and the code for the area. Optionally run `drift` scoped to the area. Ask nothing the files answer.
 3. **Ask one question at a time.** Each question is concrete and closes one thing. Prefer "if Acme adds Texas mid-year, is that a new package or the same one?" over "how do packages work?"
 4. **Hand off as needs appear.** When an answer exposes a contested term, a missing name, a rule, or a decision, switch to that skill for that one item, then come back.
 5. **Record as you go.** Each sibling proposes its own write and waits for agreement; each write lands as soon as the user agrees, before the next question, so the rest of the session is checked against it.

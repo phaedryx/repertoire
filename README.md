@@ -14,12 +14,12 @@ A suite for keeping a codebase's language honest. Each skill does one job, and e
 | [`glossary`](skills/glossary) | Curates the project's ubiquitous language: settles contested terms and maps each to the code that carries it. | `GLOSSARY.md` |
 | [`drift`](skills/drift) | Audits code, schema, and copy against the glossary, and accepted ADRs against the code, and reports where they've diverged. | nothing |
 | [`rename`](skills/rename) | Carries out an agreed rename across code, schema, routes, and copy in reviewable steps. | code |
-| [`contexts`](skills/contexts) | Finds where a word means different things in different places and draws the boundaries. | `docs/domain/contexts.md` |
-| [`scenarios`](skills/scenarios) | Walks concrete cases through the model to find missing concepts and the rules that must always hold. | `docs/domain/invariants.md` |
-| [`decide`](skills/decide) | Records decisions that are hard to reverse, look like a mistake from the code alone, and were chosen over an option someone seriously wanted, as ADRs, and nothing less. | `docs/adr/` |
-| [`model-session`](skills/model-session) | Runs an interactive modeling session and calls the others as needs come up. | nothing |
+| [`domain-boundaries`](skills/domain-boundaries) | Finds where a word means different things in different places and draws the boundaries between territories. | `docs/domain/boundaries.md` |
+| [`invariants`](skills/invariants) | Walks concrete cases through the model to find missing concepts and the rules that must always hold. | `docs/domain/invariants.md` |
+| [`decisions`](skills/decisions) | Records decisions that are hard to reverse, look like a mistake from the code alone, and were chosen over an option someone seriously wanted, as ADRs, and nothing less. | `docs/adr/` |
+| [`domain-modeling-pass`](skills/domain-modeling-pass) | Runs a round of domain modeling, the first or the fifth, and calls the others as needs come up. | nothing |
 
-A repo can move any of these files by saying where in `docs/agents/domain.md`, one `key: path` line per moved doc (`glossary`, `contexts`, `invariants`, `adr`, plus `issues` for drift's issue tracker); `glossary` owns that file and shows the format.
+A repo can move any of these files by saying where in `docs/agents/domain.md`, one `key: path` line per moved doc (`glossary`, `boundaries`, `invariants`, `adr`, plus `issues` for drift's issue tracker); `glossary` owns that file and shows the format.
 
 A skill that doesn't own a file hands its change to the owner written in that file's own format (a glossary entry, an invariant line), so the proposal can be pasted in later even if the session that made it is gone.
 

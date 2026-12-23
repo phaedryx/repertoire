@@ -1,19 +1,19 @@
 ---
-name: scenarios
+name: invariants
 description: >-
   Tests a domain model by walking concrete cases through it — real-looking examples with names, dates, and amounts — to find missing concepts, ambiguous terms, and the rules that must always hold (invariants), recording those rules in docs/domain/invariants.md.
   Use when designing a feature that touches core concepts, when asking whether the model handles an edge case, or when a bug suggests the model is missing something.
   Triggers: "walk through a scenario", "does the model handle", "what happens when", "edge case", "invariant", "what must always be true", "example mapping".
-  Not for choosing names (use `kaleidonym`) or recording design decisions (use `decide`).
+  Not for choosing names (use `kaleidonym`) or recording design decisions (use `decisions`).
 ---
 
-# Scenarios
+# Invariants
 
 Owns `docs/domain/invariants.md` (or the path `docs/agents/domain.md` sets). Abstract questions get abstract answers; a scenario with a named customer and a date forces the model to commit.
 
 ## Step 0 — read the model
 
-Read `docs/agents/domain.md` first if it exists; it can move any domain doc, and every path in this skill means the resolved one. Then read the glossary, the contexts file if present, and the code for the concepts the feature touches. List the concepts in play and their relationships in a few lines, so the scenarios test the model as it is, not as remembered.
+Read `docs/agents/domain.md` first if it exists; it can move any domain doc, and every path in this skill means the resolved one. Then read the glossary, the boundaries file if present, and the code for the concepts the feature touches. List the concepts in play and their relationships in a few lines, so the scenarios test the model as it is, not as remembered.
 
 ## Step 1 — write scenarios
 
@@ -21,7 +21,7 @@ Write three to six scenarios, each a short concrete story:
 
 > Acme has employees in Utah and California. On March 3 they buy the Silver package. On April 10 they hire someone in Texas.
 
-Pick them to stress the model, not to confirm it: one ordinary case, then the edge cases — zero and many, the same thing twice, something changing midway, something being undone, two contexts disagreeing. If the user has a real case, use it first.
+Pick them to stress the model, not to confirm it: one ordinary case, then the edge cases — zero and many, the same thing twice, something changing midway, something being undone, two territories disagreeing. If the user has a real case, use it first.
 
 ## Step 2 — walk them through
 
@@ -45,4 +45,4 @@ Propose invariants for the invariants file (`docs/domain/invariants.md` unless m
 
 "Enforced: nowhere yet" is the most useful line in the file: it is a bug waiting to happen. Write only after the user agrees.
 
-Hand off what isn't an invariant: missing or ambiguous terms to `glossary` (as a draft entry in its format), hard design choices to `decide`, code that disagrees to the user as a bug.
+Hand off what isn't an invariant: missing or ambiguous terms to `glossary` (as a draft entry in its format), hard design choices to `decisions`, code that disagrees to the user as a bug.

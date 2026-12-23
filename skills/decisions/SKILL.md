@@ -1,13 +1,13 @@
 ---
-name: decide
+name: decisions
 description: >-
   Records a design decision as an architecture decision record (ADR) in docs/adr/, but only when it passes three tests: hard to reverse, looks like a mistake from the code alone, and chosen over an option someone seriously wanted.
   Use when a modeling or architecture choice has just been made and someone later will ask why, or when another skill suggests a decision is worth recording.
   Triggers: "ADR", "architecture decision", "record this decision", "write down why we chose", "decision record".
-  Not for definitions (use `glossary`) or rules that must always hold (use `scenarios`).
+  Not for definitions (use `glossary`) or rules that must always hold (use `invariants`).
 ---
 
-# Decide
+# Decisions
 
 Owns `docs/adr/` (or the path `docs/agents/domain.md` sets). Most decisions don't deserve an ADR; a folder full of trivial ones buries the few that matter.
 

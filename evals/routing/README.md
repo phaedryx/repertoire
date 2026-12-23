@@ -23,7 +23,7 @@ Baseline (2026-12-02, exact-match scoring, current descriptions): 141 of 147 run
 - `h-edgecase-domain` (1/3): the model works through the edge case itself instead of loading `scenarios`.
 - `h-stale-docs` (2/3): one run loaded a personal `document-it` skill. Under the old scoring that counted as a pass; under exact matching it's a miss. It depends on the skills installed on the machine running the eval, not on the suite.
 
-The first two are the place to start if you tune the `scenarios` or `glossary` descriptions.
+The first two are the place to start if you tune the `invariants` or `glossary` descriptions.
 
 Baseline with `you-are-here` and `follow-through` (2026-12-03, 55 queries): 152 of 165. Nine misses came from a personal `kaleidonym` copy that was left in `~/.claude/skills`, so they don't count against the suite. The other four are `h-whatcall-existing-short` (2/3) and `h-edgecase-domain` (0/3), the two known misses above. Neither new skill pulled any of the original queries, and `follow-through`'s "should not load" queries routed to nothing. That run also had two `you-are-here` queries, since removed: `you-are-here` sets `disable-model-invocation`, so the model never sees it, and those queries routed to nothing even with the flag deleted. The routing eval can't test it; `bin/check-suite` checks that the flag is still set instead. `follow-through`'s first description, which opened with a summary of what the skill does, loaded on 0 of its 6 runs. Opening with the situations that should load it ("you said it was done", "run them yourself") brought that to 6 of 6. It's the one change in this suite where the description, not the name, decided the routing.
 
