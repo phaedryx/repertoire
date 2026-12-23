@@ -6,7 +6,7 @@ My skills for coding agents, built to the [Agent Skills standard](https://agents
 
 ### Naming and domain modeling
 
-A suite for keeping a codebase's language honest. Each skill does one job, and each file it keeps has exactly one skill that writes to it; the others only propose changes.
+A suite for keeping a codebase's language accurate. Each skill does one job, and each file it keeps has exactly one skill that writes to it; the others only propose changes.
 
 | Skill | What it does | Writes |
 | :--- | :--- | :--- |
@@ -17,7 +17,7 @@ A suite for keeping a codebase's language honest. Each skill does one job, and e
 | [`domain-boundaries`](skills/domain-boundaries) | Finds where a word means different things in different places and draws the boundaries between territories. | `docs/domain/boundaries.md` |
 | [`invariants`](skills/invariants) | Walks concrete cases through the model to find missing concepts and the rules that must always hold. | `docs/domain/invariants.md` |
 | [`decisions`](skills/decisions) | Records decisions that are hard to reverse, look like a mistake from the code alone, and were chosen over an option someone seriously wanted, as ADRs, and nothing less. | `docs/adr/` |
-| [`domain-modeling-pass`](skills/domain-modeling-pass) | Runs a round of domain modeling, the first or the fifth, and calls the others as needs come up. | nothing |
+| [`domain-modeling-pass`](skills/domain-modeling-pass) | Runs a round of domain modeling and calls the others as needs come up. | nothing |
 
 A repo can move any of these files by saying where in `docs/agents/domain.md`, one `key: path` line per moved doc (`glossary`, `boundaries`, `invariants`, `adr`, plus `issues` for drift's issue tracker); `glossary` owns that file and shows the format.
 
