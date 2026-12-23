@@ -19,9 +19,16 @@ A suite for keeping a codebase's language honest. Each skill does one job, and e
 | [`decisions`](skills/decisions) | Records decisions that are hard to reverse, look like a mistake from the code alone, and were chosen over an option someone seriously wanted, as ADRs, and nothing less. | `docs/adr/` |
 | [`domain-modeling-pass`](skills/domain-modeling-pass) | Runs another pass of domain modeling and calls the others as needs come up. | nothing |
 
-A repo can move any of these files by saying where in `docs/agents/domain.md`, one `key: path` line per moved doc (`glossary`, `contexts`, `invariants`, `adr`, plus `issues` for drift's issue tracker); `glossary` owns that file and shows the format.
+A repo can move any of these files by saying where in `docs/agents/domain.md`, one `key: path` line per moved doc (`glossary`, `boundaries`, `invariants`, `adr`, plus `issues` for drift's issue tracker); `glossary` owns that file and shows the format. A repo set up before the renames below keeps working: its `contexts:` key and `docs/domain/contexts.md` still count as the boundaries file, and `drift` mentions them once as a cheap rename.
 
 A skill that doesn't own a file hands its change to the owner written in that file's own format (a glossary entry, an invariant line), so the proposal can be pasted in later even if the session that made it is gone.
+
+Four of these skills were renamed in December 2026, so an installed plugin's old slash commands (`/repertoire:model-session` and the rest) no longer exist:
+
+- `model-session` is now `domain-modeling-pass`
+- `scenarios` is now `invariants`
+- `decide` is now `decisions`
+- `contexts` is now `domain-boundaries`, and the parts of the system it separates are called territories
 
 ### Working style
 
