@@ -13,7 +13,7 @@ Owns `GLOSSARY.md` and `docs/agents/domain.md`. It is the only skill in the suit
 
 ## Where the domain docs live
 
-Default paths, overridable in `docs/agents/domain.md`. Read that file first if it exists; every path in this skill, and in its siblings, means the resolved one. The boundaries file was once `docs/domain/contexts.md` under a `contexts:` key; when a repo still has that and no `boundaries.md` or `boundaries:` key, the old file counts as the boundaries file.
+Default paths, overridable in `docs/agents/domain.md`. Read that file first if it exists; every path in this skill, and in its siblings, means the resolved one.
 
 | File | Owner |
 |---|---|

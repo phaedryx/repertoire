@@ -15,7 +15,7 @@ A territory is a part of the system inside which every term has one meaning; DDD
 
 ## Step 0 — find the collision
 
-Read `docs/agents/domain.md` first if it exists; every path in this skill means the resolved one. An older repo's `docs/domain/contexts.md`, or a `contexts:` key, counts as the boundaries file when there is no `boundaries.md` or `boundaries:` key; keep writing to it there, and offer to move it to `boundaries.md`; the `contexts:` key, if any, is `glossary`'s to change.
+Read `docs/agents/domain.md` first if it exists; every path in this skill means the resolved one.
 
 Start from a word, not a diagram. Take the term the user named, or the glossary's territory-prefixed entries, and find every place it is used: models, tables, services, UI copy, and the teams or docs that use it. For each place, write one sentence on what the word means *there*. If every sentence says the same thing, there is no boundary; say so and stop.
 
