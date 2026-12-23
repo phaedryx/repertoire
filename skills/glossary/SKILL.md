@@ -70,8 +70,8 @@ The most common failure is the glossary turning into a spec: an entry that says 
 
 | Belongs elsewhere | Where |
 |---|---|
-| A decision and its trade-offs | `decide` → `docs/adr/` |
-| A rule that must always hold | `scenarios` → `docs/domain/invariants.md` |
+| A decision and its trade-offs | `decisions` → `docs/adr/` |
+| A rule that must always hold | `invariants` → `docs/domain/invariants.md` |
 | Behavior, flows, acceptance criteria | the issue or the spec |
 | Implementation notes | code comments |
 

@@ -21,7 +21,7 @@ Turns an agreed name into a change. The name is not up for debate here; if the u
 | Public | API fields, routes, webhooks, URLs, analytics events | Callers you don't control |
 | Internal code | classes, methods, variables, files, tests | Changes in one PR |
 | Copy | locale files, UI strings, emails | What customers read |
-| Docs | glossary, ADRs, READMEs, comments | ADRs belong to `decide`: list the accepted ones whose decision names the old identifier and hand them over; the rest keep the old name as history |
+| Docs | glossary, ADRs, READMEs, comments | ADRs belong to `decisions`: list the accepted ones whose decision names the old identifier and hand them over; the rest keep the old name as history |
 
 Report counts per layer before changing anything.
 

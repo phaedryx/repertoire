@@ -4,7 +4,7 @@ description: >-
   Tests a domain model by walking concrete cases through it — real-looking examples with names, dates, and amounts — to find missing concepts, ambiguous terms, and the rules that must always hold (invariants), recording those rules in docs/domain/invariants.md.
   Use when designing a feature that touches core concepts, when asking whether the model handles an edge case, or when a bug suggests the model is missing something.
   Triggers: "walk through a scenario", "does the model handle", "what happens when", "edge case", "invariant", "what must always be true", "example mapping".
-  Not for choosing names (use `kaleidonym`) or recording design decisions (use `decide`).
+  Not for choosing names (use `kaleidonym`) or recording design decisions (use `decisions`).
 ---
 
 # Invariants
@@ -45,4 +45,4 @@ Propose invariants for the invariants file (`docs/domain/invariants.md` unless m
 
 "Enforced: nowhere yet" is the most useful line in the file: it is a bug waiting to happen. Write only after the user agrees.
 
-Hand off what isn't an invariant: missing or ambiguous terms to `glossary` (as a draft entry in its format), hard design choices to `decide`, code that disagrees to the user as a bug.
+Hand off what isn't an invariant: missing or ambiguous terms to `glossary` (as a draft entry in its format), hard design choices to `decisions`, code that disagrees to the user as a bug.
