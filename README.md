@@ -17,13 +17,13 @@ A suite for keeping a codebase's language honest. Each skill does one job, and e
 | [`domain-boundaries`](skills/domain-boundaries) | Finds where a word means different things in different places and draws the boundaries between territories. | `docs/domain/boundaries.md` |
 | [`invariants`](skills/invariants) | Walks concrete cases through the model to find missing concepts and the rules that must always hold. | `docs/domain/invariants.md` |
 | [`decisions`](skills/decisions) | Records decisions that are hard to reverse, look like a mistake from the code alone, and were chosen over an option someone seriously wanted, as ADRs, and nothing less. | `docs/adr/` |
-| [`domain-modeling-pass`](skills/domain-modeling-pass) | Runs another pass of domain modeling and calls the others as needs come up. | nothing |
+| [`domain-modeling-pass`](skills/domain-modeling-pass) | Runs a round of domain modeling, the first or the fifth, and calls the others as needs come up. | nothing |
 
 A repo can move any of these files by saying where in `docs/agents/domain.md`, one `key: path` line per moved doc (`glossary`, `boundaries`, `invariants`, `adr`, plus `issues` for drift's issue tracker); `glossary` owns that file and shows the format. A repo set up before the renames below keeps working: its `contexts:` key and `docs/domain/contexts.md` still count as the boundaries file, and `drift` mentions them once as a cheap fix.
 
 A skill that doesn't own a file hands its change to the owner written in that file's own format (a glossary entry, an invariant line), so the proposal can be pasted in later even if the session that made it is gone.
 
-Four of these skills were renamed in December 2026, so an installed plugin's old slash commands (`/repertoire:model-session` and the rest) no longer exist:
+Four of these skills were renamed in December 2026, so an installed plugin's old slash commands no longer exist (`/repertoire:model-session` is now `/repertoire:domain-modeling-pass`, and so on):
 
 - `model-session` is now `domain-modeling-pass`
 - `scenarios` is now `invariants`
@@ -91,7 +91,7 @@ pip install skills-ref==0.1.1   # once (installs the `agentskills` CLI)
 
 The format check allows two Claude Code frontmatter fields the standard doesn't define, `disable-model-invocation` and `user-invocable`, as long as each is `true` or `false`. Other agents ignore them. Any other unknown field still fails.
 
-Besides the per-skill format check, `bin/validate` runs `bin/check-suite`. It fails when a skill is missing from the marketplace (its `skills` list or its description) or from this README's table. It also fails when the skills' "Owns" lines and the owner table in `glossary` disagree in either direction, or when two skills claim the same file. It also fails if `you-are-here` loses `disable-model-invocation: true`, since the routing eval can't notice that. Finally, it fails if `follow-through`'s `cards.sh` stops printing the cards table, which happens when the table's markers or header change. When the `claude` CLI is on the path, `bin/validate` also runs `claude plugin validate .`.
+Besides the per-skill format check, `bin/validate` runs `bin/check-suite`. It fails when a skill is missing from the marketplace (its `skills` list or its description) or from this README's table. It also fails when a skill, this README, the marketplace, or the routing eval's expectations still name a skill by its old name (listed under the December 2026 renames above), since a hand-off to a name that no longer exists sends the agent looking for nothing. It also fails when the skills' "Owns" lines and the owner table in `glossary` disagree in either direction, or when two skills claim the same file. It also fails if `you-are-here` loses `disable-model-invocation: true`, since the routing eval can't notice that. Finally, it fails if `follow-through`'s `cards.sh` stops printing the cards table, which happens when the table's markers or header change. When the `claude` CLI is on the path, `bin/validate` also runs `claude plugin validate .`.
 
 CI runs `bin/validate` on every push and pull request. CI has no `claude` CLI, so the plugin manifest check runs only locally.
 

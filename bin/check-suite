@@ -133,14 +133,18 @@ module CheckSuite
                           .map { |plugin, name| "marketplace.json's description for #{plugin['name']} doesn't mention #{name}" }
   end
 
-  # Prose names a skill in backticks (`decide`) or by its path (skills/decide);
+  # Prose names a skill in backticks (`decide`, `repertoire:decide`), by its
+  # path (skills/decide), or as a slash command (/repertoire:decide);
   # the marketplace names it bare in its description. `contexts:` and
   # `contexts.md` are the old key and file name, which still work as aliases,
   # so neither counts.
   def retired_errors
     prose = ROOT.glob("skills/*/SKILL.md") + [ROOT.join("README.md")]
     hits = prose.flat_map do |path|
-      retired_hits(path) { |old| /`#{Regexp.escape(old)}`|skills\/#{Regexp.escape(old)}(?![\w-])/ }
+      retired_hits(path) do |old|
+        name = Regexp.escape(old)
+        /`(?:repertoire:)?#{name}`|skills\/#{name}(?![\w-])|\/repertoire:#{name}(?![\w-])/
+      end
     end
     hits += retired_hits(ROOT.join(".claude-plugin/marketplace.json")) { |old| /(?<![\w-])#{Regexp.escape(old)}(?![\w-])/ }
 
